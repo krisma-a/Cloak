@@ -29,17 +29,23 @@ export function InfoTip({ label, children }: InfoTipProps) {
     if (returnFocus) button.current?.focus()
   }
 
-  // Keep the bubble on screen: after it opens, slide it sideways if it runs past either edge of the window.
+  // Keep the bubble in view: slide it sideways if it runs past the window or past the card it sits in
+  // (the card scrolls, so it would otherwise cut the bubble off).
   useEffect(() => {
     if (!open) return
     const element = tip.current
     if (!element) return
+    element.style.transform = '' // measure where it sits with no sideways shift
     const rect = element.getBoundingClientRect()
     const zoom = Number.parseFloat(getComputedStyle(document.querySelector('.cloak-app') ?? document.body).getPropertyValue('--ui-zoom')) || 1
     const margin = 8
+    const box = wrap.current?.closest('.card, dialog')?.getBoundingClientRect()
+    const left = Math.max(margin, box ? box.left + margin : 0)
+    const right = Math.min(window.innerWidth - margin, box ? box.right - margin : window.innerWidth)
     let move = 0
-    if (rect.left < margin) move = margin - rect.left
-    else if (rect.right > window.innerWidth - margin) move = window.innerWidth - margin - rect.right
+    if (rect.left < left) move = left - rect.left
+    else if (rect.right > right) move = right - rect.right
+    element.style.transform = ''
     setShift(move / zoom)
   }, [open])
 

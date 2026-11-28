@@ -83,6 +83,29 @@
   color: var(--text-2);
 }
 
+.cloak-app .brand-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.cloak-app .brand-home:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.cloak-app .brand-home:disabled {
+  cursor: default;
+}
+
 .cloak-app .brand-logo {
   width: 47px;
   height: 47px;
@@ -4225,7 +4248,7 @@
 .cloak-app .journey li {
   position: relative;
   display: grid;
-  grid-template-columns: 170px 1fr;
+  grid-template-columns: 212px 1fr;
   gap: 4px 18px;
   padding: 0 0 20px 24px;
   border-left: 2px solid var(--border);
@@ -4249,6 +4272,7 @@
 }
 
 .cloak-app .journey .where {
+  white-space: nowrap; /* "Stays on this laptop" stays on one line */
   align-self: start;
   justify-self: start;
 }
@@ -4517,33 +4541,86 @@
   border-style: dashed;
 }
 
-/* ---------- Kinds of case: a chip with one plain line beside it ---------- */
+/* ---------- Kinds of case: three equal choices, name on top, one plain line under it ---------- */
 .cloak-app .case-types {
-  flex-direction: column;
-  gap: 10px;
-}
-
-.cloak-app .case-type {
   display: grid;
-  grid-template-columns: minmax(150px, max-content) 1fr;
+  gap: 8px;
+}
+
+.cloak-app .case-option {
+  position: relative;
+  display: block;
+}
+
+.cloak-app .case-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.cloak-app .case-option-box {
+  display: flex;
   align-items: center;
-  gap: 4px 14px;
+  gap: 14px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
 }
 
-.cloak-app .case-type .pill {
-  justify-self: start;
+.cloak-app .case-option:hover .case-option-box {
+  border-color: var(--text-2);
 }
 
-.cloak-app .case-type-desc {
+/* The dot is the second cue for "chosen" (a filled ring with a check), so it never relies on colour alone. */
+.cloak-app .case-option-dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--text-2);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.cloak-app .case-option-text {
+  display: grid;
+  gap: 2px;
+}
+
+.cloak-app .case-option-name {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.cloak-app .case-option-desc {
   font-size: 14px;
   color: var(--text-2);
 }
 
-@media (max-width: 400px) {
-  .cloak-app .case-type {
-    grid-template-columns: minmax(138px, max-content) 1fr;
-    gap: 4px 10px;
-  }
+.cloak-app .case-option input:checked + .case-option-box {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.cloak-app .case-option input:checked + .case-option-box .case-option-name {
+  color: var(--teal-dark);
+}
+
+.cloak-app .case-option input:checked + .case-option-box .case-option-dot {
+  border-color: var(--teal);
+  background: var(--teal)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 6.8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
+}
+
+.cloak-app .case-option input:focus-visible + .case-option-box {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
 }
 
 /* The SHA-256 inside "Proof of what was sent": monospace, wraps anywhere so it never widens the bubble. */

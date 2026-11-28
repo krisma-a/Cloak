@@ -126,24 +126,24 @@ export function StepPaste({
             the draft.
           </InfoTip>
         </legend>
-        <div className="pill-row case-types">
+        <div className="case-types">
           {CASE_TYPES.map(({ id, label, description }) => (
-            <div key={id} className="case-type">
-              <label className="pill">
-                <input
-                  type="radio"
-                  name="case-type"
-                  value={id}
-                  checked={templateId === id}
-                  onChange={() => onTemplateChange(id)}
-                  aria-describedby={`case-type-${id}`}
-                />
-                <span>{label}</span>
-              </label>
-              <span id={`case-type-${id}`} className="case-type-desc">
-                {description}
+            <label key={id} className="case-option">
+              <input
+                type="radio"
+                name="case-type"
+                value={id}
+                checked={templateId === id}
+                onChange={() => onTemplateChange(id)}
+              />
+              <span className="case-option-box">
+                <span className="case-option-dot" aria-hidden="true" />
+                <span className="case-option-text">
+                  <span className="case-option-name">{label}</span>
+                  <span className="case-option-desc">{description}</span>
+                </span>
               </span>
-            </div>
+            </label>
           ))}
         </div>
         <p className="hint">You’ll get: {TEMPLATES[templateId].label}</p>

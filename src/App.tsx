@@ -425,8 +425,17 @@ export default function App() {
       <div className="shell">
         <header className="top">
           <h1 className="brand">
-            <img src={logo} alt="" className="brand-logo" />
-            Cloak
+            <button
+              type="button"
+              className="brand-home"
+              onClick={() => leaveTo('start')}
+              disabled={busy !== null}
+              aria-label="Cloak, back to the main page"
+              title="Back to the main page"
+            >
+              <img src={logo} alt="" className="brand-logo" />
+              Cloak
+            </button>
             {onStartScreens ? null : <span className="brand-sub">Case workspace</span>}
           </h1>
           <button
