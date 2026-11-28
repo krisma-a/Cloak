@@ -39,13 +39,16 @@ interface StepResultProps {
   templateId: TemplateId
   /** Back to the "Write the draft" screen, for when the cloud sent nothing back. */
   onBack: () => void
-  onStartOver: () => void
+  /** Back to the hidden notes (Check details). The draft is dropped, so the app asks first. */
+  onBackToNotes: () => void
+  /** "Clear and exit": wipes everything held in this tab. */
+  onClearExit: () => void
   /** What this draft used and cost (a demo draft's is an estimate). Opens the cost dialog from the link beside it. */
   cost?: { usage: UsageEvent; demo: boolean } | null
   onShowCost?: () => void
 }
 
-export function StepResult({ result, notes, base, kept, templateId, onBack, onStartOver, cost = null, onShowCost }: StepResultProps) {
+export function StepResult({ result, notes, base, kept, templateId, onBack, onBackToNotes, onClearExit, cost = null, onShowCost }: StepResultProps) {
   const comparison = useMemo(
     () =>
       buildComparison({
@@ -114,8 +117,8 @@ export function StepResult({ result, notes, base, kept, templateId, onBack, onSt
           again.
         </p>
         <div className="actions">
-          <button type="button" className="btn btn-quiet" onClick={onStartOver}>
-            Start over
+          <button type="button" className="btn btn-danger-quiet" onClick={onClearExit}>
+            Clear and exit
           </button>
           <button type="button" className="btn btn-primary" onClick={onBack}>
             Go back and try again
@@ -242,9 +245,13 @@ export function StepResult({ result, notes, base, kept, templateId, onBack, onSt
         </p>
       )}
 
-      <div className="actions">
-        <button type="button" className="btn btn-quiet" onClick={onStartOver}>
-          Start over
+      <div className="actions actions-wrap">
+        <button type="button" className="btn btn-quiet" onClick={onBackToNotes}>
+          Back
+        </button>
+        <button type="button" className="btn btn-danger-quiet" onClick={onClearExit}>
+          <TrashIcon size={16} />
+          Clear and exit
         </button>
         <button type="button" className="btn btn-outline" onClick={() => setSaveOpen(true)} disabled={text.trim() === ''}>
           <DownloadIcon size={18} />

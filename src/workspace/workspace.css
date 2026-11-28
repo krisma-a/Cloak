@@ -3945,7 +3945,7 @@
 .cloak-app .a11y-dock {
   position: fixed;
   right: 16px;
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  bottom: var(--a11y-lift, calc(96px + env(safe-area-inset-bottom, 0px)));
   z-index: 30;
   display: flex;
   align-items: center;
@@ -4595,4 +4595,49 @@
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   font-size: 12px;
   word-break: break-all;
+}
+
+/* ---------- Draft screen buttons: Back, Clear and exit, Save, Copy ---------- */
+.cloak-app .btn-danger-quiet {
+  border-color: var(--border);
+  background: var(--card);
+  color: #8a2a1c;
+}
+
+.cloak-app .btn-danger-quiet:hover:not(:disabled) {
+  border-color: #8a2a1c;
+  background: #fbefec;
+}
+
+/* Four buttons don't fit one row on a phone, so they wrap two by two. The main one stays the biggest. */
+@media (max-width: 600px) {
+  .cloak-app .actions.actions-wrap {
+    flex-wrap: wrap;
+    justify-content: stretch;
+    gap: 10px;
+  }
+
+  .cloak-app .actions.actions-wrap .btn {
+    flex: 1 1 calc(50% - 5px);
+    min-width: 0;
+    padding: 0 12px;
+  }
+}
+
+/* ---------- "Everything is cleared" ---------- */
+.cloak-app .cleared .start-inner {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.cloak-app .cleared-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
 }

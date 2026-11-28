@@ -36,7 +36,7 @@ const JOURNEY: { where: 'laptop' | 'cloud'; where_text: string; title: string; t
 const KEPT: { what: string; detail: string }[] = [
   {
     what: 'Your notes, names and the label list',
-    detail: 'Nowhere. They live in this tab’s memory and are gone when you close it, press Clear all, or leave it idle.',
+    detail: 'Nowhere. They live in this tab’s memory and are gone when you close it, press Clear and exit, or leave it idle.',
   },
   {
     what: 'Your saved draft',

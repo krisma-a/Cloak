@@ -85,7 +85,7 @@ export function StepStart({ onPaste, onScan }: StepStartProps) {
           <LockIcon size={15} />
           Nothing is saved.
           <InfoTip label="What does “nothing is saved” mean?">
-            Everything clears when you close this tab, press Clear all, or leave Cloak idle for a while.
+            Everything clears when you close this tab, press Clear and exit, or leave Cloak idle for a while.
           </InfoTip>
         </p>
       </div>

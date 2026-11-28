@@ -26,6 +26,7 @@ import { TrashIcon, WhereChip } from './workspace/icons.tsx'
 import { InfoTip } from './workspace/InfoTip.tsx'
 import type { StepInfo } from './workspace/components.tsx'
 import { hasWorkToLose, makeLabeler, outgoing } from './workspace/review.ts'
+import { StepCleared } from './workspace/StepCleared.tsx'
 import { StepGenerate } from './workspace/StepGenerate.tsx'
 import { StepPaste } from './workspace/StepPaste.tsx'
 import { StepResult } from './workspace/StepResult.tsx'
@@ -171,7 +172,7 @@ export default function App() {
   const idleRef = useRef<IdleState['status']>('active')
   const busyRef = useRef(busy)
   const startOverRef = useRef<() => void>(() => undefined)
-  const armed = step !== 'start' || workToLose
+  const armed = (step !== 'start' && step !== 'cleared') || workToLose
   useEffect(() => {
     busyRef.current = busy
     startOverRef.current = startOver
@@ -369,7 +370,8 @@ export default function App() {
     else goTo(target)
   }
 
-  function startOver() {
+  // Wipes everything this tab holds in memory: the notes, the label map, the hidden text, the draft and the choices.
+  function wipe() {
     setNotes('')
     setTemplateId('investigation')
     setBase(null)
@@ -386,14 +388,27 @@ export default function App() {
     setNotEnglish(false)
     idleRef.current = 'active'
     setIdle({ status: 'active', secondsLeft: 0 })
+  }
+
+  // The privacy timer wipes and goes to the start screen (with a note saying why).
+  function startOver() {
+    wipe()
     setStep('start')
+  }
+
+  // "Clear and exit": the same wipe, then a short "Everything is cleared" screen.
+  function clearAndExit() {
+    wipe()
+    setAutoCleared(null)
+    setLastCost(null)
+    setStep('cleared')
   }
 
   const result = base ? outgoing(base, kept) : null
   // About what the draft will cost: the length of the prompt that would be sent (placeholders only).
   const estimate = result ? estimateDraftCost(promptLength(result.redactedText, templateId, employee, restrictionsText)) : null
-  const onStartScreens = step === 'start' || step === 'scan'
-  const hasAnything = step !== 'start' || notes.trim() !== ''
+  const onStartScreens = step === 'start' || step === 'scan' || step === 'cleared'
+  const hasAnything = (step !== 'start' && step !== 'cleared') || notes.trim() !== ''
   const writeFacts = result
     ? {
         hidden: Object.keys(result.map.originals).length,
@@ -461,10 +476,10 @@ export default function App() {
                 className="top-clear"
                 onClick={() => setClearAllOpen(true)}
                 disabled={busy !== null}
-                title="Clear all"
+                title="Clear and exit"
               >
                 <TrashIcon size={16} />
-                <span className="top-clear-text">Clear all</span>
+                <span className="top-clear-text">Clear and exit</span>
               </button>
             </>
           )}
@@ -501,6 +516,8 @@ export default function App() {
               where="cloud"
             />
           )}
+
+          {busy === null && !aboutOpen && step === 'cleared' && <StepCleared onStartAgain={() => goTo('start')} />}
 
           {busy === null && !aboutOpen && step === 'start' && (
             <StepStart
@@ -593,7 +610,8 @@ export default function App() {
               kept={kept}
               templateId={templateId}
               onBack={() => goTo('generate')}
-              onStartOver={startOver}
+              onBackToNotes={() => leaveTo('review')}
+              onClearExit={() => setClearAllOpen(true)}
               cost={lastCost}
               onShowCost={() => setUsageOpen(true)}
             />
@@ -643,18 +661,17 @@ export default function App() {
       </ConfirmDialog>
       <ConfirmDialog
         open={clearAllOpen}
-        title="Clear everything?"
-        confirmLabel="Clear everything"
+        title="Clear and exit?"
+        confirmLabel="Clear and exit"
         tone="danger"
         onConfirm={() => {
           setClearAllOpen(false)
-          startOver()
+          clearAndExit()
         }}
         onCancel={() => setClearAllOpen(false)}
       >
         <p>
-          This removes your notes, the hidden labels and any draft from this tab. Cloak keeps nothing, so it can’t be
-          undone.
+          This removes your notes, the hidden labels and any draft from this tab. Nothing is saved, so it can’t be undone.
         </p>
         {draftResult && <p className="hint">Save your draft first if you want to keep it.</p>}
       </ConfirmDialog>

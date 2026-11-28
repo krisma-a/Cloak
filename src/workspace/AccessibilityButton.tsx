@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { isDefaultA11y, SPEED_MAX, SPEED_MIN, stepTextSize, DEFAULT_A11Y } from './a11y.ts'
 import type { A11ySettings } from './a11y.ts'
 import { IDLE_MINUTES } from './controls.ts'
@@ -72,7 +73,36 @@ export function AccessibilityButton({ settings, onChange, getReadRoot, readKey }
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const [speaking, setSpeaking] = useState(false)
   const [selection, setSelection] = useState('')
+  const [lift, setLift] = useState<number | null>(null) // px from the bottom of the window to just above the button bar
   const runId = useRef(0)
+
+  // The round button sits just above the bottom button bar, wherever that bar is and however tall it is (it wraps on a
+  // phone), so it never covers a button. With no bar on the screen it keeps its usual spot.
+  useEffect(() => {
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const bar = document.querySelector('.cloak-app .actions')
+      setLift(bar ? Math.max(0, window.innerHeight - bar.getBoundingClientRect().top) + 12 : null)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+    schedule()
+    window.addEventListener('resize', schedule)
+    const watcher = new MutationObserver(schedule)
+    const main = document.querySelector('.cloak-app main')
+    if (main) watcher.observe(main, { childList: true, subtree: true })
+    const sizes = new ResizeObserver(schedule)
+    const bar = document.querySelector('.cloak-app .actions')
+    if (bar) sizes.observe(bar)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('resize', schedule)
+      watcher.disconnect()
+      sizes.disconnect()
+    }
+  }, [readKey])
 
   useEffect(() => {
     if (!synth) return
@@ -143,7 +173,7 @@ export function AccessibilityButton({ settings, onChange, getReadRoot, readKey }
 
   return (
     <>
-      <div className="a11y-dock" data-no-read>
+      <div className="a11y-dock" data-no-read style={lift === null ? undefined : ({ '--a11y-lift': `${lift}px` } as CSSProperties)}>
         {speaking && (
           <button type="button" className="a11y-stop-pill" onClick={stop}>
             <StopIcon size={16} />
