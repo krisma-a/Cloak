@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { TEMPLATES } from '../ai/templates.ts'
 import type { CheckMode } from './checkMode.ts'
 import { AlertIcon, TrashIcon, WhereChip } from './icons.tsx'
+import { InfoTip } from './InfoTip.tsx'
 import { SAMPLE_NOTE } from './sampleNote.ts'
 import type { TemplateId } from './types.ts'
 
@@ -28,12 +29,12 @@ const CHECK_MODES: { id: CheckMode; label: string; detail: string }[] = [
   {
     id: 'full',
     label: 'Full Cloak',
-    detail: 'The private AI on this laptop finds names, health details and more. The first time, it downloads once (about 4 GB).',
+    detail: 'Best at finding private details. The first time, it downloads about 4 GB.',
   },
   {
     id: 'basic',
     label: 'Basic checks only',
-    detail: 'Faster on slower laptops. Uses simple pattern checks and a small name finder instead of the private AI.',
+    detail: 'Faster on slower laptops. Finds fewer private details.',
   },
 ]
 
@@ -41,7 +42,13 @@ const CHECK_MODES: { id: CheckMode; label: string; detail: string }[] = [
 function CheckModeChoice({ mode, onChange }: { mode: CheckMode; onChange: (mode: CheckMode) => void }) {
   return (
     <fieldset className="check-mode">
-      <legend>How should Cloak check your notes?</legend>
+      <legend>
+        How should Cloak check your notes?
+        <InfoTip label="About the two ways to check">
+          Full Cloak uses the private AI on this laptop to find names, health details and more. Basic checks use simple
+          pattern rules and a small name finder instead, so they work on slower laptops.
+        </InfoTip>
+      </legend>
       <div className="check-mode-options">
         {CHECK_MODES.map(({ id, label, detail }) => (
           <label key={id} className={`check-mode-option${id === 'basic' ? ' is-basic' : ''}`}>
@@ -59,10 +66,12 @@ function CheckModeChoice({ mode, onChange }: { mode: CheckMode; onChange: (mode:
       {mode === 'basic' && (
         <div className="notice warn check-mode-warning" role="note">
           <p>
-            <strong>Riskier: basic checks catch fewer private details.</strong> They can miss unusual names, health
-            details and anything written in an unexpected way, so more can reach the cloud if you don’t spot it.
+            <strong>Basic checks catch fewer private details.</strong> Read every line on the next screen.
+            <InfoTip label="Why basic checks are riskier">
+              They can miss unusual names, health details and anything written in an unexpected way, so more can reach the
+              cloud if you don’t spot it. Full Cloak is best whenever this laptop can run it.
+            </InfoTip>
           </p>
-          <p>You’ll need to read every line on the next screen. Full Cloak is recommended whenever this laptop can run it.</p>
           <button type="button" className="link-button" onClick={() => onChange('full')}>
             Switch to Full Cloak
           </button>
@@ -103,8 +112,10 @@ export function StepPaste({
     <section className="card">
       <h2>Paste your case notes</h2>
       <p className="muted">
-        Names and private details are hidden on this laptop first. Nothing goes to the cloud until you choose to
-        write the draft.
+        Private details are hidden on this laptop first.
+        <InfoTip label="What happens to my notes?">
+          Nothing goes to the cloud until you choose to write the draft, and then only the hidden version is sent.
+        </InfoTip>
       </p>
 
       <fieldset className="pills">

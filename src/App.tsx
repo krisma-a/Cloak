@@ -23,6 +23,7 @@ import { idleStatus, writeSummary } from './workspace/controls.ts'
 import type { IdleState } from './workspace/controls.ts'
 import { LoadingCard, Stepper } from './workspace/components.tsx'
 import { TrashIcon, WhereChip } from './workspace/icons.tsx'
+import { InfoTip } from './workspace/InfoTip.tsx'
 import type { StepInfo } from './workspace/components.tsx'
 import { hasWorkToLose, makeLabeler, outgoing } from './workspace/review.ts'
 import { StepGenerate } from './workspace/StepGenerate.tsx'
@@ -441,12 +442,15 @@ export default function App() {
           {/* Always in the page, so a change of mode is announced. Shows the real mode of the AI that checks notes. */}
           <span className="ai-slot" role="status">
             {!onStartScreens && ai.mode !== null && (
-              <span
-                className={`ai-pill is-${ai.mode}${ai.mode === 'basic' && ai.background ? ' is-background' : ''}`}
-                title={`${pillHelp(ai)}${realAi ? '' : ' Drafting is in demo mode: placeholders only, and nothing is sent anywhere.'}`}
-              >
-                {PILL_TEXT[ai.mode]}
-              </span>
+              <>
+                <span className={`ai-pill is-${ai.mode}${ai.mode === 'basic' && ai.background ? ' is-background' : ''}`}>
+                  {PILL_TEXT[ai.mode]}
+                </span>
+                <InfoTip label={`What does “${PILL_TEXT[ai.mode]}” mean?`}>
+                  {pillHelp(ai)}
+                  {realAi ? '' : ' Drafting is in demo mode: nothing is sent anywhere.'}
+                </InfoTip>
+              </>
             )}
           </span>
           {hasAnything && (

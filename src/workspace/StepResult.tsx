@@ -6,6 +6,7 @@ import { downloadBlob, downloadTextFile } from '../download.ts'
 import { buildComparison } from './compare.ts'
 import { CompareSent } from './CompareSent.tsx'
 import { ConfirmDialog } from './ConfirmDialog.tsx'
+import { InfoTip } from './InfoTip.tsx'
 import { saveFileName } from './controls.ts'
 import type { SaveFormat } from './controls.ts'
 import { DownloadIcon, TrashIcon, WhereChip } from './icons.tsx'
@@ -127,7 +128,12 @@ export function StepResult({ result, notes, base, kept, templateId, onBack, onSt
   return (
     <section className="card">
       <h2>Your draft</h2>
-      <p className="muted">Real names are back in place. That happened on this laptop. You can edit the draft below.</p>
+      <p className="muted">
+        Real names are back. You can edit the draft.
+        <InfoTip label="Where did the real names come from?">
+          Cloak put them back on this laptop. The cloud only ever saw the labels.
+        </InfoTip>
+      </p>
 
       {result.warnings.map((warning) => (
         <p key={warning} className="notice warn">

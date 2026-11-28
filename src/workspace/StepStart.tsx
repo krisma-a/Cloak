@@ -1,4 +1,5 @@
 import { ChevronIcon, LockIcon, PencilIcon, ScanIcon, WhereChip } from './icons.tsx'
+import { InfoTip } from './InfoTip.tsx'
 
 interface StepStartProps {
   onPaste: () => void
@@ -12,8 +13,11 @@ export function StepStart({ onPaste, onScan }: StepStartProps) {
       <div className="start-inner">
         <h2 id="start-title">What do you have?</h2>
         <p className="start-lead">
-          Cloak hides names and private details on this laptop. Then AI helps you write, without ever seeing who it’s
-          about.
+          Hide private details on this laptop. Then AI writes the draft.
+          <InfoTip label="How does Cloak work?">
+            Cloak hides names and other private details on this laptop first. The AI then writes from labels, so it never
+            sees who the case is about.
+          </InfoTip>
         </p>
 
         <div className="choices">
@@ -74,7 +78,10 @@ export function StepStart({ onPaste, onScan }: StepStartProps) {
 
         <p className="start-note">
           <LockIcon size={15} />
-          Nothing is saved. Everything clears when you close this tab.
+          Nothing is saved.
+          <InfoTip label="What does “nothing is saved” mean?">
+            Everything clears when you close this tab, press Clear all, or leave Cloak idle for a while.
+          </InfoTip>
         </p>
       </div>
     </section>

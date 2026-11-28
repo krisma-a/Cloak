@@ -2,6 +2,7 @@ import { DraftingMode } from './DraftingMode.tsx'
 import { formatUsd } from './draftCost.ts'
 import type { DraftCost } from './draftCost.ts'
 import { PAUSED_NOTICE } from '../ai/cloudPause.ts'
+import { InfoTip } from './InfoTip.tsx'
 import { accommodationBlockReason } from '../ai/restrictionPrompt.ts'
 import { TEMPLATES } from '../ai/templates.ts'
 import { AlertIcon, TrashIcon, WhereChip } from './icons.tsx'
@@ -84,8 +85,10 @@ export function StepGenerate({
     <section className="card">
       <h2>Write the draft</h2>
       <p className="muted">
-        Review exactly what will be sent to the cloud. Real names and details stay on this laptop. You’ll get:{' '}
-        <strong>{template.label}</strong>.
+        This is what the cloud will get. You’ll get: <strong>{template.label}</strong>.
+        <InfoTip label="What does the cloud see?">
+          Real names and private details stay on this laptop. The cloud only sees the labels.
+        </InfoTip>
       </p>
 
       {onRealAiChange && <DraftingMode realAi={realAi} onChange={onRealAiChange} />}
@@ -99,16 +102,20 @@ export function StepGenerate({
       {sendsRestrictions ? (
         <>
           <p className="notice info">
-            A manager email sends only the work restrictions below. No case notes and no health details leave this
-            laptop.
+            A manager email sends only the work restrictions below.
+            <InfoTip label="What does a manager email send?">
+              No case notes and no health details leave this laptop. Only the restrictions you approve are sent.
+            </InfoTip>
           </p>
 
           {noEmployees ? (
             <div className="notice warn">
               <p>
-                <strong>There’s no one to write this email about yet.</strong> Cloak needs the employee’s name hidden
-                first, so the cloud never sees it. Go back to “Check details” and hide their name. If you chose to
-                keep it visible, switch it back to hidden.
+                <strong>Hide the employee’s name first.</strong> Go back to “Check details” and hide it.
+                <InfoTip label="Why hide the name first?">
+                  Cloak needs the employee’s name hidden so the cloud never sees it. If you chose to keep it visible,
+                  switch it back to hidden.
+                </InfoTip>
               </p>
               <button type="button" className="btn btn-quiet" onClick={onBack}>
                 Go back and check
@@ -187,8 +194,7 @@ export function StepGenerate({
           </div>
           {hiddenCount > 0 && (
             <p className="hint">
-              {hiddenCount} private {hiddenCount === 1 ? 'detail is' : 'details are'} hidden. The cloud sees only the
-              labels.
+              {hiddenCount} private {hiddenCount === 1 ? 'detail is' : 'details are'} hidden.
             </p>
           )}
         </>
@@ -196,14 +202,13 @@ export function StepGenerate({
 
       {!sendsRestrictions && keptCount > 0 && (
         <p className="notice warn">
-          You chose to keep {keptCount} {keptCount === 1 ? 'detail' : 'details'} visible. They will be sent exactly as
-          written.
+          You kept {keptCount} private {keptCount === 1 ? 'detail' : 'details'} visible. {keptCount === 1 ? 'It' : 'They'} will be sent as written.
         </p>
       )}
 
       {needsConfirm && (
         <div className="notice warn">
-          <p>Your laptop used basic checks, so please read what will be sent before you continue.</p>
+          <p>Basic checks were used. Read what will be sent first.</p>
           <label className="check-row">
             <input type="checkbox" checked={confirmed} onChange={(event) => onConfirmedChange(event.target.checked)} />
             <span>I’ve read it, and nothing private is left.</span>

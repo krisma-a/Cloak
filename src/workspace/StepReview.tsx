@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { confirmNoNames, hideNames, splitNames } from '../ai/guard.ts'
 import type { Category } from '../ai/placeholders.ts'
 import { WhereChip } from './icons.tsx'
+import { InfoTip } from './InfoTip.tsx'
 import {
   buildSegments,
   fixLeaks,
@@ -130,14 +131,20 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
     <section className="card">
       <h2>Check what was hidden</h2>
       <p className="muted">
-        Dark labels replaced private details on this laptop. Click a label to peek. Select any other words to hide
-        them too.
+        Dark labels replaced private details. Select other words to hide them too.
+        <InfoTip label="How to use this screen">
+          Click a label to peek at what it hides. Use “Keep visible” in the list if you need a detail in the draft.
+        </InfoTip>
       </p>
 
       {base.note && <p className="notice info">{base.note}</p>}
       {base.needsCarefulReview && (
         <p className="notice warn">
-          Basic checks were used on this laptop instead of the private AI, so they may miss things. Please read all of the notes carefully.
+          Basic checks were used, so read every line.
+          <InfoTip label="What are basic checks?">
+            Your laptop checked the notes with simple rules and a small name finder instead of the private AI. They can miss
+            things.
+          </InfoTip>
         </p>
       )}
 
@@ -145,8 +152,10 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
       {namesUnchecked && (
         <div className="notice warn">
           <p>
-            <strong>Names haven’t been checked.</strong> This kind of check can’t find names. Type every person’s
-            name from the notes, or confirm there are none.
+            <strong>Names haven’t been checked.</strong> Type every name from the notes, or confirm there are none.
+            <InfoTip label="Why names need checking">
+              Basic checks can’t find names on their own, so you tell Cloak who is in the case and it hides them.
+            </InfoTip>
           </p>
           <label className="field-label" htmlFor="names-input">
             Names in this case (separate with commas)
@@ -339,7 +348,7 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
           </h3>
           {items.length === 0 ? (
             <p className="notice warn">
-              Nothing was hidden. If your notes have names or private details, select them in the notes to hide them.
+              Nothing was hidden. Select any private details in the notes to hide them.
             </p>
           ) : (
             <>

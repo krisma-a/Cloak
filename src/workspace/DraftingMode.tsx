@@ -1,3 +1,5 @@
+import { InfoTip } from './InfoTip.tsx'
+
 /**
  * The Demo / Real AI drafting switch: where it matters (the "Write the draft" screen) and at the top of the cost dialog.
  * Demo writes a placeholder draft and sends nothing. Real AI sends the placeholder text, after approval, to Gemini.
@@ -19,9 +21,12 @@ export function DraftingMode({ realAi, onChange }: { realAi: boolean; onChange: 
         </div>
       </div>
       <p className="cost-small">
-        {realAi
-          ? 'Real AI sends the placeholder text (never the photo or the real details) to Gemini after you approve. The free tier is shared by everyone using Cloak, so it can answer “too many requests”.'
-          : 'Demo writes a placeholder draft and sends nothing. Switch to Real AI to test the cloud model.'}
+        {realAi ? 'Real AI sends only the hidden text to Gemini, after you approve.' : 'Demo writes a sample draft and sends nothing.'}
+        <InfoTip label="More about drafting modes">
+          {realAi
+            ? 'It never sends the photo or the real private details. The free tier is shared by everyone using Cloak, so it can answer “too many requests”.'
+            : 'Switch to Real AI to try the cloud model.'}
+        </InfoTip>
       </p>
     </div>
   )
