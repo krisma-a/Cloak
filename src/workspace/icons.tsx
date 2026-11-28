@@ -126,6 +126,48 @@ export function AlertIcon({ size = 18 }: IconProps) {
   )
 }
 
+export function NotesIcon({ size = 18 }: IconProps) {
+  return (
+    <svg {...SVG} width={size} height={size}>
+      <rect x="5" y="4" width="14" height="16" rx="2" />
+      <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" />
+    </svg>
+  )
+}
+
+export function EyeOffIcon({ size = 18 }: IconProps) {
+  return (
+    <svg {...SVG} width={size} height={size}>
+      <path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4.3 9.5 7a13 13 0 0 1-2.2 3.4M6.6 6.7A13 13 0 0 0 2.5 12c1 2.7 4.5 7 9.5 7 1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
+    </svg>
+  )
+}
+
+export function WriteIcon({ size = 18 }: IconProps) {
+  return (
+    <svg {...SVG} width={size} height={size}>
+      <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  )
+}
+
+export function DocumentIcon({ size = 18 }: IconProps) {
+  return (
+    <svg {...SVG} width={size} height={size}>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5M9 13h6M9 17h6" />
+    </svg>
+  )
+}
+
+export function CheckIcon({ size = 18 }: IconProps) {
+  return (
+    <svg {...SVG} width={size} height={size} strokeWidth={3}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
 export function WhereChip({ where, children }: { where: 'laptop' | 'cloud'; children: ReactNode }) {
   return (
     <span className={where === 'cloud' ? 'where is-cloud' : 'where'}>

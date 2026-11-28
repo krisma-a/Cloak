@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react'
-import { WhereChip } from './icons.tsx'
+import type { CSSProperties, ReactNode } from 'react'
+import { CheckIcon, DocumentIcon, EyeOffIcon, NotesIcon, WhereChip, WriteIcon } from './icons.tsx'
 import type { StepId } from './types.ts'
 
 export interface StepInfo {
@@ -15,6 +15,14 @@ interface StepperProps {
   locked: boolean
 }
 
+// Each step has its own picture, so the bar reads without the numbers: notes, hide, write, document.
+const STEP_ICONS: Partial<Record<StepId, ReactNode>> = {
+  paste: <NotesIcon size={18} />,
+  review: <EyeOffIcon size={18} />,
+  generate: <WriteIcon size={18} />,
+  result: <DocumentIcon size={18} />,
+}
+
 /** The progress bar at the top. Finished steps are buttons, so you can go back. */
 export function Stepper({ steps, current, onGo, locked }: StepperProps) {
   const currentIndex = steps.findIndex((step) => step.id === current)
@@ -24,16 +32,15 @@ export function Stepper({ steps, current, onGo, locked }: StepperProps) {
       <ol className="stepper">
         {steps.map((step, index) => {
           const state = index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'todo'
+          // State is shown three ways, never by color alone: a check mark for done, a filled circle plus a bar under
+          // the name for the current step, and a plain outline for the ones still to come.
+          const name = `Step ${index + 1} of ${steps.length}, ${state === 'current' ? 'current' : state === 'done' ? 'done' : 'to do'}: ${step.label}`
           const content = (
             <>
               <span className="stepper-dot" aria-hidden="true">
-                {state === 'done' ? '✓' : index + 1}
+                {state === 'done' ? <CheckIcon size={16} /> : STEP_ICONS[step.id]}
               </span>
-              <span className="stepper-label">
-                <span className="sr-only">Step {index + 1}: </span>
-                {step.label}
-                {state === 'done' && <span className="sr-only"> (finished, go back)</span>}
-              </span>
+              <span className="stepper-label">{step.label}</span>
             </>
           )
 
@@ -44,11 +51,19 @@ export function Stepper({ steps, current, onGo, locked }: StepperProps) {
               aria-current={state === 'current' ? 'step' : undefined}
             >
               {state === 'done' ? (
-                <button type="button" className="stepper-link" onClick={() => onGo(step.id)} disabled={locked}>
+                <button
+                  type="button"
+                  className="stepper-link"
+                  onClick={() => onGo(step.id)}
+                  disabled={locked}
+                  aria-label={`${name}. Press to go back.`}
+                >
                   {content}
                 </button>
               ) : (
-                <span className="stepper-link">{content}</span>
+                <span className="stepper-link" role="img" aria-label={name}>
+                  {content}
+                </span>
               )}
             </li>
           )
