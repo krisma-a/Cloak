@@ -58,7 +58,7 @@ export function StepStart({ onPaste, onScan }: StepStartProps) {
                 <WhereChip where="laptop">Stays on this laptop</WhereChip>
               </dt>
               <dd>
-                <mark className="hl">Maria Santos</mark> asked for a schedule change.
+                <mark className="hl">Daniel Reyes</mark> told me he has <mark className="hl">angina</mark> and needs shorter shifts.
               </dd>
             </div>
             <div className="specimen-row">
@@ -70,7 +70,12 @@ export function StepStart({ onPaste, onScan }: StepStartProps) {
                   <span aria-hidden="true">NAME 1</span>
                   <span className="sr-only">hidden: name 1</span>
                 </span>{' '}
-                asked for a schedule change.
+                told me he has{' '}
+                <span className="tag">
+                  <span aria-hidden="true">MEDICAL 1</span>
+                  <span className="sr-only">hidden: health detail 1</span>
+                </span>{' '}
+                and needs shorter shifts.
               </dd>
             </div>
           </dl>

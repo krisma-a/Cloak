@@ -5,7 +5,7 @@ import { buildComparison, sentPayload, splitSent } from './compare.ts'
 import type { ComparePiece } from './compare.ts'
 import { redactNotes, writeDraft } from './fakeAi.ts'
 import { outgoing } from './review.ts'
-import { SAMPLE_NOTE } from './sampleNote.ts'
+import { TEST_NOTE as SAMPLE_NOTE } from './testNote.ts'
 
 const plain = (pieces: ComparePiece[]) => pieces.map((p) => p.text).join('')
 const idsOf = (pieces: ComparePiece[]) => pieces.flatMap((p) => (p.kind === 'text' ? [] : [p.id]))

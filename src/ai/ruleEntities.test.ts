@@ -57,3 +57,8 @@ test('no over-matching: weights, weekdays, day counts, percentages, times and ev
     assert.equal(hidden(text), text, text)
   }
 })
+
+test('heart conditions are medical details: angina, arrhythmia, heart condition', () => {
+  assert.deepEqual(medicalTerms('Daniel Reyes told me he has angina and needs shorter shifts.').map((m) => m.text), ['angina'])
+  assert.deepEqual(medicalTerms('An arrhythmia and a heart condition were mentioned.').map((m) => m.text), ['arrhythmia', 'heart condition'])
+  })

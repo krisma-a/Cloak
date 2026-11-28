@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { confirmNoNames } from '../ai/guard.ts'
 import { restore } from '../ai/placeholders.ts'
 import { redactNotes, SendBlockedError, suggestRestrictions, writeDraft } from './fakeAi.ts'
-import { SAMPLE_NOTE } from './sampleNote.ts'
+import { TEST_NOTE as SAMPLE_NOTE } from './testNote.ts'
 import { accommodationBlockReason } from '../ai/restrictionPrompt.ts'
 import {
   buildSegments,

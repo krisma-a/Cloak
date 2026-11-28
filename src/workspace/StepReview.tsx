@@ -166,7 +166,7 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
             type="text"
             value={namesInput}
             onChange={(event) => setNamesInput(event.target.value)}
-            placeholder="Maria Santos, Chidi Okafor"
+            placeholder="Daniel Reyes, Chidi Okafor"
             spellCheck={false}
             autoComplete="off"
           />

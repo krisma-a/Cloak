@@ -33,7 +33,7 @@ const MEDICAL_TERMS = [
   'panic attacks?', 'ptsd', 'bipolar(?: disorder)?', 'adhd', 'autism', 'epilepsy', 'seizures?',
   'hiv', 'aids', 'asthma', 'migraines?', 'arthritis', 'multiple sclerosis', 'lupus',
   "crohn'?s(?: disease)?", 'ibs', 'hypertension', 'high blood pressure', 'heart disease',
-  'heart attack', 'stroke', 'surgery', 'dialysis', 'insulin', 'chronic pain', 'back injury',
+  'heart attack', 'angina', 'arrhythmia', 'heart condition', 'stroke', 'surgery', 'dialysis', 'insulin', 'chronic pain', 'back injury',
   'carpal tunnel', 'long covid', 'covid-19', 'hearing loss', 'eating disorder',
   'substance use disorder', 'alcoholism', 'rehab', 'antidepressants?', 'schizophrenia', 'ocd',
   ...[
