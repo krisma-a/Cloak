@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { appRedirect, BUILT_WITH, FAQ, PHOTO_WARNING, RESULTS, SECTIONS, TESTIMONIAL } from './content.ts'
+import { appRedirect, BUILDERS, BUILT_WITH, FAQ, PHOTO_WARNING, RESULTS, SECTIONS, TESTIMONIAL } from './content.ts'
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
 
@@ -30,6 +30,10 @@ test('the last FAQ answer has the known limits and the photo warning', () => {
   assert.equal(last?.question, "What doesn't it catch?")
   assert.ok(last?.answer?.includes(PHOTO_WARNING))
   assert.match(last?.answer ?? '', /desktop Chrome/)
+})
+
+test('the footer names who built it', () => {
+  assert.deepEqual(BUILDERS, ['Deanne Pamela Villalon', 'Krisma Paulene Antonio'])
 })
 
 test('there is exactly one testimonial, with its caption', () => {

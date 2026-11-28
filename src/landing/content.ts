@@ -14,6 +14,9 @@ export const TEASER_NOTE = 'The teaser shows the first test run. The results bel
 /** Devpost project page. Empty: the footer leaves the link out. */
 export const DEVPOST_URL = ''
 
+/** Who built Cloak, as shown in the footer. */
+export const BUILDERS = ['Deanne Pamela Villalon', 'Krisma Paulene Antonio']
+
 export const GITHUB_URL = 'https://github.com/krisma-a/Cloak'
 export const KNOWN_LIMITS_URL = `${GITHUB_URL}#known-limits`
 export const RESULTS_URL = `${GITHUB_URL}/blob/main/results/RESULTS.md`

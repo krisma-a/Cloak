@@ -10,6 +10,7 @@ import { makeLabeler } from '../workspace/review.ts'
 import { CheckIcon, DocumentIcon, DownloadIcon, EyeOffIcon, LockIcon, WhereChip, WriteIcon } from '../workspace/icons.tsx'
 import {
   APP_URL,
+  BUILDERS,
   BUILT_WITH,
   CAMERA_TEST,
   DEVPOST_URL,
@@ -479,7 +480,9 @@ export function LandingPage() {
       </main>
 
       <footer className="l-wrap l-footer">
-        <span>Team Pam + Krisma</span>
+        <span>
+          Built by {BUILDERS.join(' and ')}
+        </span>
         <a href={GITHUB_URL}>GitHub</a>
         {DEVPOST_URL && <a href={DEVPOST_URL}>Devpost</a>}
         <span>Built for #BuildHybridAI 2026</span>
