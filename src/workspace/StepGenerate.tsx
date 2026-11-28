@@ -1,5 +1,5 @@
 import { DraftingMode } from './DraftingMode.tsx'
-import { formatUsd } from './draftCost.ts'
+import { formatUsd, plainCost } from './draftCost.ts'
 import type { DraftCost } from './draftCost.ts'
 import { PAUSED_NOTICE } from '../ai/cloudPause.ts'
 import { InfoTip } from './InfoTip.tsx'
@@ -236,8 +236,17 @@ export function StepGenerate({
 
       {estimate && (
         <p className="cost-line">
-          {realAi ? 'Estimated cost: ' : 'Demo draft: nothing is sent. A real one would cost about '}
-          <strong>{formatUsd(estimate.costUsd)}</strong> on a paid plan ($0.00 on the free tier).
+          {realAi ? (
+            <>
+              Estimated cost: <strong>{plainCost(estimate.costUsd)}</strong>.
+            </>
+          ) : (
+            <>Demo draft: nothing is sent.</>
+          )}
+          <InfoTip label="About the cost">
+            {realAi ? 'About ' : 'A real draft would cost about '}
+            {formatUsd(estimate.costUsd)} on a paid plan, and $0.00 on the free tier.
+          </InfoTip>
           {onShowCost && (
             <>
               {' '}

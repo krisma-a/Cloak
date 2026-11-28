@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TEMPLATES } from '../ai/templates.ts'
 import type { UsageEvent } from '../ai/usage.ts'
-import { formatUsd } from './draftCost.ts'
+import { formatUsd, plainCost } from './draftCost.ts'
 import { downloadBlob, downloadTextFile } from '../download.ts'
 import { buildComparison } from './compare.ts'
 import { CompareSent } from './CompareSent.tsx'
@@ -193,7 +193,13 @@ export function StepResult({ result, notes, base, kept, templateId, onBack, onSt
             )
           })}
         </ul>
-        <p className="hint">Fingerprint of what was sent (SHA-256): {receipt.sha256.slice(0, 16)}…</p>
+        <p className="hint">
+          Proof of what was sent
+          <InfoTip label="What is the proof of what was sent?">
+            A short code that matches exactly what left your laptop, so you can check later that nothing else was sent.
+            <code className="proof-code">{receipt.sha256}</code>
+          </InfoTip>
+        </p>
       </details>
 
       {copied === 'failed' && (
@@ -214,8 +220,17 @@ export function StepResult({ result, notes, base, kept, templateId, onBack, onSt
 
       {cost && (
         <p className="cost-line">
-          {cost.demo ? 'Demo draft: nothing was sent. A real one would have cost about ' : 'This draft cost about '}
-          <strong>{formatUsd(cost.usage.costUsd)}</strong> on a paid plan ($0.00 on the free tier).
+          {cost.demo ? (
+            <>Demo draft: nothing was sent.</>
+          ) : (
+            <>
+              This draft cost <strong>{plainCost(cost.usage.costUsd)}</strong>.
+            </>
+          )}
+          <InfoTip label="About the cost">
+            {cost.demo ? 'A real draft would have cost about ' : 'About '}
+            {formatUsd(cost.usage.costUsd)} on a paid plan, and $0.00 on the free tier.
+          </InfoTip>
           {onShowCost && (
             <>
               {' '}

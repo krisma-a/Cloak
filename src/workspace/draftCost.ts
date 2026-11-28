@@ -19,6 +19,21 @@ export function formatUsd(amount: number | null): string {
   return amount >= 1 ? `$${amount.toFixed(2)}` : `$${amount.toFixed(4)}`
 }
 
+/**
+ * The cost in plain words: "less than 1 cent", "about 3 cents", "about $1.20", or "an unknown amount" when the model has no
+ * listed price. The exact figure goes in a (?) beside it.
+ */
+export function plainCost(amount: number | null): string {
+  if (amount === null || !Number.isFinite(amount)) return 'an unknown amount'
+  if (amount === 0) return 'nothing'
+  if (amount < 0.01) return 'less than 1 cent'
+  if (amount < 1) {
+    const cents = Math.round(amount * 100)
+    return cents <= 1 ? 'about 1 cent' : `about ${cents} cents`
+  }
+  return `about $${amount.toFixed(2)}`
+}
+
 export function formatTokens(n: number): string {
   return n.toLocaleString('en-US')
 }

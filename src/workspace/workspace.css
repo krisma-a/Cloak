@@ -4587,3 +4587,12 @@
     gap: 4px 10px;
   }
 }
+
+/* The SHA-256 inside "Proof of what was sent": monospace, wraps anywhere so it never widens the bubble. */
+.cloak-app .proof-code {
+  display: block;
+  margin-top: 6px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}

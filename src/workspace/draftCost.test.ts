@@ -79,3 +79,14 @@ test('the summary counts demo drafts but never adds them to the spend', () => {
   assert.deepEqual(s.recent, [0.01, 0.03])
   assert.equal(summarizeHistory([]).average, null)
 })
+
+test('plainCost says the cost in words, with the exact figure left for the (?)', async () => {
+  const { plainCost } = await import('./draftCost.ts')
+  assert.equal(plainCost(0.0014), 'less than 1 cent')
+  assert.equal(plainCost(0.0068), 'less than 1 cent')
+  assert.equal(plainCost(0.012), 'about 1 cent')
+  assert.equal(plainCost(0.034), 'about 3 cents')
+  assert.equal(plainCost(1.2), 'about $1.20')
+  assert.equal(plainCost(0), 'nothing')
+  assert.equal(plainCost(null), 'an unknown amount')
+})

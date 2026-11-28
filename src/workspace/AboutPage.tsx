@@ -44,7 +44,7 @@ const KEPT: { what: string; detail: string }[] = [
   },
   {
     what: 'A receipt of each send',
-    detail: 'In this browser only: the exact hidden text that was sent and a fingerprint of it, so you can check it later. It has no real names, except any details you chose to keep visible.',
+    detail: 'In this browser only: the exact hidden text that was sent and a short code that proves it (“Proof of what was sent”). It has no real names, except any details you chose to keep visible.',
   },
   {
     what: 'A send log (Real AI drafting only)',
