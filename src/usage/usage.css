@@ -143,3 +143,18 @@
   .usage-page .hbars li { grid-template-columns: 1fr auto; }
   .usage-page .hbar-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+.usage-page .more {
+  padding: 6px 14px;
+  border: 1.5px solid var(--border, #d9d3c9);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.usage-page .more:hover {
+  border-color: currentColor;
+}

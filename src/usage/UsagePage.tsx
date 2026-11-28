@@ -9,21 +9,26 @@ import {
   type UsageGroup,
   type UsageRow,
 } from '../ai/usage.ts'
+import { LOAD_LIMIT } from '../ai/usageLimit.ts'
 import './usage.css'
 
 // Hidden page at /usage (not linked from the app). A live board of every model call: tokens in and out,
 // where it ran, and what it would cost on the paid tier. Records hold numbers and fixed labels only
 // (see src/ai/usage.ts), never case text, so this page can show everyone's calls.
 
-type Range = 'hour' | 'day' | 'week' | 'all'
+type Range = 'hour' | 'day' | 'three' | 'week' | 'all'
 type Origin = 'all' | 'app' | 'eval'
 
 const RANGES: Record<Range, { label: string; ms: number | null; bucket: number }> = {
   hour: { label: 'Last hour', ms: 3_600_000, bucket: 120_000 },
   day: { label: 'Last 24 hours', ms: 86_400_000, bucket: 3_600_000 },
+  three: { label: 'Last 3 days', ms: 3 * 86_400_000, bucket: 2 * 3_600_000 },
   week: { label: 'Last 7 days', ms: 7 * 86_400_000, bucket: 6 * 3_600_000 },
   all: { label: 'Everything loaded', ms: null, bucket: 86_400_000 },
 }
+
+/** How many calls the table adds each time "Show more" is pressed. */
+const PAGE = 100
 
 const LABELS: Record<string, string> = {
   redact: 'Redaction',
@@ -138,9 +143,10 @@ function GroupBars({ groups, labelOf }: { groups: UsageGroup[]; labelOf: (key: s
 export function UsagePage() {
   const [rows, setRows] = useState<UsageRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [range, setRange] = useState<Range>('day')
+  const [range, setRange] = useState<Range>('three')
   const [origin, setOrigin] = useState<Origin>('all')
   const [now, setNow] = useState(() => Date.now())
+  const [shown, setShown] = useState(PAGE) // how many rows of the calls table are on screen
 
   useEffect(() => {
     let stop: (() => void) | undefined
@@ -185,7 +191,13 @@ export function UsagePage() {
       <div className="filters" role="group" aria-label="Filters">
         <label>
           Time
-          <select value={range} onChange={(e) => setRange(e.target.value as Range)}>
+          <select
+            value={range}
+            onChange={(e) => {
+              setRange(e.target.value as Range)
+              setShown(PAGE)
+            }}
+          >
             {Object.entries(RANGES).map(([key, r]) => (
               <option key={key} value={key}>{r.label}</option>
             ))}
@@ -193,7 +205,13 @@ export function UsagePage() {
         </label>
         <label>
           Calls from
-          <select value={origin} onChange={(e) => setOrigin(e.target.value as Origin)}>
+          <select
+            value={origin}
+            onChange={(e) => {
+              setOrigin(e.target.value as Origin)
+              setShown(PAGE)
+            }}
+          >
             <option value="all">The app and /eval</option>
             <option value="app">The app only</option>
             <option value="eval">/eval only</option>
@@ -228,7 +246,11 @@ export function UsagePage() {
       </div>
 
       <section className="card" aria-labelledby="calls-title">
-        <h2 id="calls-title">Latest calls</h2>
+        <h2 id="calls-title">All calls in this range</h2>
+        <p className="muted small" role="status">
+          {num(view.length)} {view.length === 1 ? 'call' : 'calls'}, newest first{view.length > shown ? `. Showing the first ${num(shown)}.` : '.'}
+          {rows && rows.length >= LOAD_LIMIT ? ` Only the newest ${num(LOAD_LIMIT)} calls are loaded, so older ones may be missing.` : ''}
+        </p>
         <div className="table-wrap">
           <table>
             <thead>
@@ -245,7 +267,7 @@ export function UsagePage() {
               </tr>
             </thead>
             <tbody>
-              {view.slice(0, 100).map((r) => (
+              {view.slice(0, shown).map((r) => (
                 <tr key={r.id}>
                   <td>{time(r.createdAt, true)}</td>
                   <td>{LABELS[r.label] ?? r.label}</td>
@@ -266,6 +288,16 @@ export function UsagePage() {
             </tbody>
           </table>
         </div>
+        {view.length > shown && (
+          <p>
+            <button type="button" className="more" onClick={() => setShown((n) => n + PAGE)}>
+              Show {num(Math.min(PAGE, view.length - shown))} more
+            </button>{' '}
+            <button type="button" className="more" onClick={() => setShown(view.length)}>
+              Show all {num(view.length)}
+            </button>
+          </p>
+        )}
         <p className="muted small">
           * Estimated from length (about 4 characters a token): Gemini Nano does not report token counts. Prices checked{' '}
           {PRICE_VERSION}:{' '}

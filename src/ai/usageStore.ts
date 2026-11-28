@@ -4,6 +4,7 @@
 
 import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp, Timestamp } from 'firebase/firestore'
 import { db, ensureSignedIn } from '../firebase'
+import { LOAD_LIMIT } from './usageLimit.ts'
 import { validateUsageEvent, type UsageEvent, type UsageRow } from './usage.ts'
 
 /** Saves one record. The server adds the time. Throws if the record is not exactly the allowed shape. */
@@ -21,7 +22,7 @@ export async function saveUsageEvent(event: UsageEvent): Promise<void> {
 export async function watchUsage(
   onRows: (rows: UsageRow[]) => void,
   onError: (message: string) => void,
-  max = 2000,
+  max = LOAD_LIMIT,
 ): Promise<() => void> {
   await ensureSignedIn()
   return onSnapshot(
