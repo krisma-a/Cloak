@@ -50,8 +50,8 @@ import logo from './assets/logo.png'
 
 const STEPS: StepInfo[] = [
   { id: 'paste', label: 'Paste notes' },
-  { id: 'review', label: 'Check details' },
-  { id: 'generate', label: 'Write draft' },
+  { id: 'review', label: 'Check private details' },
+  { id: 'generate', label: 'Write the draft' },
   { id: 'result', label: 'Your draft' },
 ]
 
@@ -499,8 +499,8 @@ export default function App() {
           {busy === null && aboutOpen && <AboutPage onBack={() => setAboutOpen(false)} />}
           {busy === 'hiding' && (
             <LoadingCard
-              title="Hiding details on this laptop…"
-              note="Your notes aren’t leaving this computer."
+              title="Hiding private details…"
+              note="Your notes stay on this laptop."
               checks={['Reading your notes', 'Finding names and private details', 'Swapping in labels']}
               where="laptop"
               progress={progress}
@@ -510,7 +510,7 @@ export default function App() {
           )}
           {busy === 'writing' && (
             <LoadingCard
-              title="Writing your draft in the cloud…"
+              title="Writing your draft…"
               note="Only the hidden version is being sent."
               checks={['Sending the hidden version', 'Waiting for the draft', 'Putting real names back on this laptop']}
               where="cloud"
@@ -634,7 +634,7 @@ export default function App() {
         {summary && (
           <div className="send-summary">
             <div className="send-group">
-              <WhereChip where={realAi ? 'cloud' : 'laptop'}>{realAi ? 'Goes to the cloud' : 'Nothing is sent'}</WhereChip>
+              <WhereChip where={realAi ? 'cloud' : 'laptop'}>{realAi ? 'Sent to the cloud' : 'Nothing is sent'}</WhereChip>
               <ul>
                 {summary.sent.map((line) => (
                   <li key={line}>{line}</li>

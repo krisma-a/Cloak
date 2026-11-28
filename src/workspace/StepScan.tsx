@@ -1065,7 +1065,7 @@ function DraftReviewDialog({
       }}
     >
       <div className="draft-dialog-body">
-        <h3 id="draft-dialog-title">Check before anything goes to the cloud</h3>
+        <h3 id="draft-dialog-title">Check before anything is sent to the cloud</h3>
 
         <div className="draft-split">
           <div className="draft-side is-stays">
@@ -1077,7 +1077,7 @@ function DraftReviewDialog({
           </div>
           <div className="draft-side is-sent">
             <h4>Sent to write the draft</h4>
-            <p>The text, with placeholders instead of private details:</p>
+            <p>The text, with labels instead of private details:</p>
             <p className="draft-sample">
               Met with <span className="draft-chip">[EMPLOYEE_1]</span> about a desk move.
             </p>
@@ -1794,7 +1794,7 @@ export function StepScan({ onBack, onDraft, onScanDone, basicChecks = false }: S
           </button>
           {onDraft && (
             <button type="button" className="btn btn-outline" onClick={() => setDraftAsk(true)} disabled={!pages.some((p) => p.text.trim())} aria-haspopup="dialog">
-              Draft a report
+              Write a draft
             </button>
           )}
           <button type="button" className="btn btn-primary" onClick={download} disabled={saving || missing.length > 0}>

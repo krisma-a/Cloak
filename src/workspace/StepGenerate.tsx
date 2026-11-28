@@ -85,7 +85,7 @@ export function StepGenerate({
     <section className="card">
       <h2>Write the draft</h2>
       <p className="muted">
-        This is what the cloud will get. You’ll get: <strong>{template.label}</strong>.
+        This is what will be sent to the cloud. You’ll get: <strong>{template.label}</strong>.
         <InfoTip label="What does the cloud see?">
           Real names and private details stay on this laptop. The cloud only sees the labels.
         </InfoTip>
@@ -111,7 +111,7 @@ export function StepGenerate({
           {noEmployees ? (
             <div className="notice warn">
               <p>
-                <strong>Hide the employee’s name first.</strong> Go back to “Check details” and hide it.
+                <strong>Hide the employee’s name first.</strong> Go back to “Check private details” and hide it.
                 <InfoTip label="Why hide the name first?">
                   Cloak needs the employee’s name hidden so the cloud never sees it. If you chose to keep it visible,
                   switch it back to hidden.
@@ -177,9 +177,9 @@ export function StepGenerate({
         <>
           <div className="field-head">
             <span className="field-label" id="outbound-label">
-              What the cloud will receive
+              What will be sent to the cloud
             </span>
-            <WhereChip where="cloud">Goes to the cloud</WhereChip>
+            <WhereChip where="cloud">Sent to the cloud</WhereChip>
           </div>
           <div className="notes-view is-outbound" tabIndex={0} role="region" aria-labelledby="outbound-label">
             {buildSegments(result, []).map((segment, index) =>
@@ -211,7 +211,7 @@ export function StepGenerate({
           <p>Basic checks were used. Read what will be sent first.</p>
           <label className="check-row">
             <input type="checkbox" checked={confirmed} onChange={(event) => onConfirmedChange(event.target.checked)} />
-            <span>I’ve read it, and nothing private is left.</span>
+            <span>I’ve read it, and no private details are left.</span>
           </label>
         </div>
       )}

@@ -129,7 +129,7 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
 
   return (
     <section className="card">
-      <h2>Check what was hidden</h2>
+      <h2>Check private details</h2>
       <p className="muted">
         Dark labels replaced private details. Select other words to hide them too.
         <InfoTip label="How to use this screen">
@@ -207,7 +207,7 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
             <span className="field-label" id="review-notes-label">
               Your notes, with private details hidden
             </span>
-            <WhereChip where="laptop">Checked on this laptop</WhereChip>
+            <WhereChip where="laptop">Stays on this laptop</WhereChip>
           </div>
           <div className="notes-view" ref={notesRef} role="region" aria-labelledby="review-notes-label">
             {segments.map((segment, index) => {
@@ -344,7 +344,7 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
 
         <section className="review-side" aria-labelledby="review-hidden-title">
           <h3 id="review-hidden-title" className="side-title">
-            Hidden details
+            Private details
           </h3>
           {items.length === 0 ? (
             <p className="notice warn">
@@ -353,7 +353,7 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
           ) : (
             <>
               <p className="side-count">
-                {hiddenCount} hidden on this laptop{keptCount > 0 ? `, ${keptCount} kept visible` : ''}
+                {hiddenCount} hidden{keptCount > 0 ? `, ${keptCount} kept visible` : ''}
               </p>
               <ul className="review-list">
                 {items.map((item) => (

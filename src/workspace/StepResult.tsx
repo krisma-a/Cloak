@@ -23,10 +23,10 @@ const STEP_NAMES: Record<string, string> = {
 }
 
 const PLACES: Record<string, { text: string; where: 'laptop' | 'cloud' }> = {
-  on_device: { text: 'On this laptop', where: 'laptop' },
-  in_browser: { text: 'In this browser, on this laptop', where: 'laptop' },
-  rules: { text: 'On this laptop (simple rules)', where: 'laptop' },
-  in_cloud: { text: 'In the cloud', where: 'cloud' },
+  on_device: { text: 'Stays on this laptop', where: 'laptop' },
+  in_browser: { text: 'Stays on this laptop', where: 'laptop' },
+  rules: { text: 'Stays on this laptop', where: 'laptop' },
+  in_cloud: { text: 'Sent to the cloud', where: 'cloud' },
 }
 
 interface StepResultProps {
@@ -39,7 +39,7 @@ interface StepResultProps {
   templateId: TemplateId
   /** Back to the "Write the draft" screen, for when the cloud sent nothing back. */
   onBack: () => void
-  /** Back to the hidden notes (Check details). The draft is dropped, so the app asks first. */
+  /** Back to the hidden notes (Check private details). The draft is dropped, so the app asks first. */
   onBackToNotes: () => void
   /** "Clear and exit": wipes everything held in this tab. */
   onClearExit: () => void
@@ -164,7 +164,7 @@ export function StepResult({ result, notes, base, kept, templateId, onBack, onBa
             <TrashIcon size={15} />
             Clear
           </button>
-          <WhereChip where="laptop">Real names, on this laptop only</WhereChip>
+          <WhereChip where="laptop">Stays on this laptop</WhereChip>
         </div>
       </div>
       {/* spellCheck is off on purpose: this text has real names, and Chrome's enhanced spell check can send text to Google. */}

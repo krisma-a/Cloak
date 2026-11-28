@@ -83,7 +83,7 @@ const PATTERNS: Array<{ category: LeakCategory; regex: RegExp }> = [
 // ---------------------------------------------------------------------------------------------
 // Dates: birth dates, hire dates, leave dates, appointment dates, in any common way of writing them.
 //
-// They are found here so they are HIDDEN by default and listed in "Check details", where the person can un-hide
+// They are found here so they are HIDDEN by default and listed in "Check private details", where the person can un-hide
 // the ones they need. That is why they are not leaks (findLeaks never reports them): a kept date must not block
 // the send. Three kinds:
 //   full      always hidden: 03/14/1988, 3/14/88, 1988-03-14, March 14, 1988, 14 March 1988, March 2021
