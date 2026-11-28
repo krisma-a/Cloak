@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { isDefaultA11y, SPEED_MAX, SPEED_MIN, stepTextSize, DEFAULT_A11Y } from './a11y.ts'
+import { DEFAULT_A11Y, isDefaultA11y, SPEED_MAX, SPEED_MIN, TEXT_SIZE_NAMES, TEXT_SIZES } from './a11y.ts'
 import type { A11ySettings } from './a11y.ts'
 import { IDLE_MINUTES } from './controls.ts'
 import { AccessIcon, SpeakerIcon, StopIcon } from './icons.tsx'
@@ -264,28 +264,19 @@ export function AccessibilityButton({ settings, onChange, getReadRoot, readKey }
               <h4 id="a11y-see">Make it easier to see</h4>
               <div className="a11y-size">
                 <span id="a11y-size-label">Text size</span>
-                <div className="a11y-stepper" role="group" aria-labelledby="a11y-size-label">
-                  <button
-                    type="button"
-                    className="a11y-step"
-                    onClick={() => set('textSize', stepTextSize(settings.textSize, -1))}
-                    disabled={settings.textSize === 100}
-                    aria-label="Smaller text"
-                  >
-                    <span aria-hidden="true">A−</span>
-                  </button>
-                  <output className="a11y-size-value" aria-live="polite">
-                    {settings.textSize}%
-                  </output>
-                  <button
-                    type="button"
-                    className="a11y-step is-big"
-                    onClick={() => set('textSize', stepTextSize(settings.textSize, 1))}
-                    disabled={settings.textSize === 150}
-                    aria-label="Larger text"
-                  >
-                    <span aria-hidden="true">A+</span>
-                  </button>
+                <div className="a11y-sizes" role="group" aria-labelledby="a11y-size-label">
+                  {TEXT_SIZES.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      className={`a11y-size-btn is-${TEXT_SIZE_NAMES[size].length}`}
+                      aria-pressed={settings.textSize === size}
+                      aria-label={`${TEXT_SIZE_NAMES[size]}, ${size === 100 ? 'normal text' : size === 125 ? 'larger text' : 'largest text'}`}
+                      onClick={() => set('textSize', size)}
+                    >
+                      <span aria-hidden="true">{TEXT_SIZE_NAMES[size]}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
               <Switch

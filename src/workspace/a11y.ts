@@ -4,7 +4,11 @@
 import { DEFAULT_IDLE_MINUTES, IDLE_MINUTES } from './controls.ts'
 import type { IdleMinutes } from './controls.ts'
 
-export const TEXT_SIZES = [100, 115, 130, 150] as const
+// A, A+ and A++. Kept in this browser with the other preferences (no case data), so a low-vision reader sets it once.
+export const TEXT_SIZES = [100, 125, 150] as const
+
+/** The short names the buttons show, and say, for each size. */
+export const TEXT_SIZE_NAMES: Record<TextSize, string> = { 100: 'A', 125: 'A+', 150: 'A++' }
 export type TextSize = (typeof TEXT_SIZES)[number]
 
 export const SPEED_MIN = 0.7
@@ -63,13 +67,6 @@ export function parseA11y(raw: string | null): A11ySettings {
     speed,
     idleMinutes,
   }
-}
-
-/** One step up or down the list of sizes. Stops at the ends. */
-export function stepTextSize(current: TextSize, direction: 1 | -1): TextSize {
-  const index = TEXT_SIZES.indexOf(current)
-  const next = clamp(index + direction, 0, TEXT_SIZES.length - 1)
-  return TEXT_SIZES[next] ?? current
 }
 
 /** True when nothing differs from the defaults, so the panel can disable "Reset". */

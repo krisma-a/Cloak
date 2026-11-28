@@ -425,7 +425,7 @@ export default function App() {
       <div className="shell">
         <header className="top">
           <h1 className="brand">
-            <img src={logo} alt="cloak-logo" className="brand-logo" />
+            <img src={logo} alt="" className="brand-logo" />
             Cloak
             {onStartScreens ? null : <span className="brand-sub">Case workspace</span>}
           </h1>

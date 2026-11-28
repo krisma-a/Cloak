@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { A11Y_KEY, DEFAULT_A11Y, a11yAttributes, isDefaultA11y, parseA11y, stepTextSize } from './a11y.ts'
+import { A11Y_KEY, DEFAULT_A11Y, a11yAttributes, isDefaultA11y, parseA11y, TEXT_SIZE_NAMES, TEXT_SIZES } from './a11y.ts'
 import { IDLE_WARNING_SECONDS, idleStatus, saveFileName, writeSummary } from './controls.ts'
 import { chunkForSpeech, hasLocalVoice, pickLocalVoice } from './speech.ts'
 
@@ -77,9 +77,9 @@ describe('parseA11y', () => {
 
   it('keeps good values and rejects the rest one by one', () => {
     const parsed = parseA11y(
-      JSON.stringify({ textSize: 130, highContrast: true, roomySpacing: 'yes', speed: 9, idleMinutes: 45 }),
+      JSON.stringify({ textSize: 125, highContrast: true, roomySpacing: 'yes', speed: 9, idleMinutes: 45 }),
     )
-    assert.equal(parsed.textSize, 130)
+    assert.equal(parsed.textSize, 125)
     assert.equal(parsed.highContrast, true)
     assert.equal(parsed.roomySpacing, false)
     assert.equal(parsed.speed, 1.3)
@@ -94,11 +94,10 @@ describe('parseA11y', () => {
 })
 
 describe('text size and attributes', () => {
-  it('steps through the sizes and stops at the ends', () => {
-    assert.equal(stepTextSize(100, 1), 115)
-    assert.equal(stepTextSize(150, 1), 150)
-    assert.equal(stepTextSize(100, -1), 100)
-    assert.equal(stepTextSize(130, -1), 115)
+  it('has three sizes, named A, A+ and A++', () => {
+    assert.deepEqual([...TEXT_SIZES], [100, 125, 150])
+    assert.deepEqual(TEXT_SIZES.map((size) => TEXT_SIZE_NAMES[size]), ['A', 'A+', 'A++'])
+    assert.equal(parseA11y(JSON.stringify({ textSize: 130 })).textSize, 100, 'an old saved size falls back to the default')
   })
 
   it('writes no attributes for the defaults', () => {
@@ -107,8 +106,8 @@ describe('text size and attributes', () => {
   })
 
   it('writes the attributes the stylesheet reads', () => {
-    const attrs = a11yAttributes({ ...DEFAULT_A11Y, textSize: 130, highContrast: true, roomySpacing: true, reduceMotion: true })
-    assert.equal(attrs['data-text-size'], '130')
+    const attrs = a11yAttributes({ ...DEFAULT_A11Y, textSize: 150, highContrast: true, roomySpacing: true, reduceMotion: true })
+    assert.equal(attrs['data-text-size'], '150')
     assert.equal(attrs['data-contrast'], 'high')
     assert.equal(attrs['data-spacing'], 'roomy')
     assert.equal(attrs['data-motion'], 'reduced')
