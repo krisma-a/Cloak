@@ -2,7 +2,7 @@
 // Gemini Nano). Pure functions (no Firebase), so tests run in Node.
 
 import { editDistance } from '../rules/fuzzy.ts'
-import { findLeaks, type LeakCategory } from '../rules/rules.ts'
+import { findDates, findLeaks, type LeakCategory } from '../rules/rules.ts'
 import { maskPlaceholders, type Category, type Entity } from './placeholders.ts'
 
 // What each fixed-shape rule match should be hidden as.
@@ -19,10 +19,12 @@ const RULE_TO_CATEGORY: Partial<Record<LeakCategory, Category>> = {
 
 /** Turns every rules.ts match (SSN, email, phone, salary, "the only ..." etc.) into an entity. */
 export function ruleEntities(text: string): Entity[] {
-  return findLeaks(text).flatMap((leak) => {
+  const found = findLeaks(text).flatMap((leak) => {
     const category = RULE_TO_CATEGORY[leak.category]
     return category ? [{ text: leak.text, category }] : []
   })
+  // Dates are hidden by default but are not leaks, so a person can keep one visible (see findDates()).
+  return [...found, ...findDates(text).map((date) => ({ text: date, category: 'DATE_OF_BIRTH' as const }))]
 }
 
 // Common medical terms for the backup path. Not complete: the review step still matters.

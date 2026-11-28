@@ -52,6 +52,8 @@ Set B: 60 fake notes, 516 planted private details, Gemini Nano in Chrome 157. Fu
 | AI only (one Gemini Nano pass) | 89.0% | 57 | no blocking | 2.3 s |
 | Full Cloak | **99.0%** | 5 | 1.7% (1 of 60) | 2.8 s |
 
+These Gemini Nano numbers were measured before the date rules were added; Nano wasn't available to re-run them, and the backup-engine before and after numbers are in [results/RESULTS.md](results/RESULTS.md).
+
 The cloud draft took 53 s on average (5 calls, free tier). The 99.0% is optimistic: the rules were tuned on Set A, but both sets come from the same generator.
 
 ## Known limits

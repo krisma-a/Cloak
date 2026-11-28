@@ -4,6 +4,28 @@ Run on 2026-11-24. Set B is the holdout set: 60 fake notes with 516 planted priv
 
 **Biggest weakness:** nothing catches what Gemini Nano misses: the send guard blocked 0 of 60 notes, so all 11 missed details (1 name, 2 misspelled medical terms, 2 salaries, 2 ages and 4 job or team phrases) would still have been sent to the cloud.
 
+## Update: date rules (2026-11-27)
+
+What changed ([src/rules/rules.ts](../src/rules/rules.ts), `findDates()`): full dates in every common way of writing them
+(`03/14/1988`, `3/14/88`, `1988-03-14`, `March 14, 1988`, `14 March 1988`, `March 2021`), partial dates (`Oct 3`, `3 Oct`,
+`11/04`) **only when a cue word is next to them** (born, hired, leave, appointment, surgery, doctor...), and a year after
+born/hired/joined/since. Plain event dates in a timeline ("the Oct 3 team meeting") stay visible: all 182 + 174 `keep` items
+are still intact. Dates are hidden by default and listed in Check details, but they are **not leaks any more**, so a person can
+keep one visible without the send guard refusing it (before, a kept date like `03/14/1988` could not be sent). Also added
+`angina`, `arrhythmia` and `heart condition` to the medical keywords. Gemini Nano is not available on the machine used, so these
+are the two methods that can run here; the Nano numbers below were **not** re-run and the headline is unchanged.
+
+Before and after were run on the same machine, on both sets. Honest caveat: the date formats were read from both sets' answer
+keys while writing the rules, so Set B is not a clean holdout for this one change.
+
+| Method | Set A before → after | Set B before → after | Over-redacted (A, B) |
+| --- | --- | --- | --- |
+| Rules only | 33.6% → **34.2%** (170 → 173 of 506) | 32.6% → **33.1%** (168 → 171 of 516) | 0 → 0 of 174, 0 → 0 of 182 |
+| Full Cloak, backup engine | 81.0% → **81.6%** (410 → 413 of 506) | 80.4% → **81.0%** (415 → 418 of 516) | 0 → 0 of 174, 0 → 0 of 182 |
+| DATE_OF_BIRTH, backup engine | 9 → **12** of 12 | 10 → **13** of 13 | |
+
+The send guard blocked 0 of 60 notes in both sets, before and after.
+
 ## Update: after the camera tests (2026-11-26)
 
 **The rules changed after the camera tests** (13 photos of fake documents leaked through OCR misspellings, lone surnames

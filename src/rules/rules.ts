@@ -51,12 +51,8 @@ const PATTERNS: Array<{ category: LeakCategory; regex: RegExp }> = [
     category: 'PHONE',
     regex: /(?:\+\d{1,3}[\s.-]?)?(?<!\d)\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?!\d)/g,
   },
-  // Full dates with a 4-digit year (likely birth dates): 03/14/1988, 14-03-1988, 1988-03-14.
-  // Dates without a year ("Oct 3") are allowed because case timelines need them.
-  {
-    category: 'DATE',
-    regex: /\b(?:\d{1,2}[/.-]\d{1,2}[/.-](?:19|20)\d{2}|(?:19|20)\d{2}-\d{1,2}-\d{1,2})\b/g,
-  },
+  // Dates are NOT here: see findDates() below. They are hidden by default, but a person can keep one visible
+  // (an incident date in a timeline), so they never block a send.
   // $68,500  $68.5k  $85000/yr  USD 70,000  PHP 45,000  ₱45,000  ₹6 lakh  ₦420,000  INR 7 lakh
   {
     category: 'SALARY',
@@ -83,6 +79,72 @@ const PATTERNS: Array<{ category: LeakCategory; regex: RegExp }> = [
   // Letter-prefixed IDs: BSL-5560, PCH-30981, SR-11407, #NG-77304. Capitals only, so "a 60-day PIP" and "Mon" stay.
   { category: 'EMPLOYEE_ID', regex: /(?<![\p{L}\p{N}#])#?[A-Z]{2,4}-\d{4,6}(?!\d)/gu },
 ]
+
+// ---------------------------------------------------------------------------------------------
+// Dates: birth dates, hire dates, leave dates, appointment dates, in any common way of writing them.
+//
+// They are found here so they are HIDDEN by default and listed in "Check details", where the person can un-hide
+// the ones they need. That is why they are not leaks (findLeaks never reports them): a kept date must not block
+// the send. Three kinds:
+//   full      always hidden: 03/14/1988, 3/14/88, 1988-03-14, March 14, 1988, 14 March 1988, March 2021
+//   partial   "Oct 3", "3 Oct", "3/14": hidden ONLY next to a word that makes it private (born, hired, leave,
+//             appointment, surgery...), because plain event dates make a case timeline readable
+//   a year    "born in 1988", "hired in 2019": just the year is hidden
+// Month names need a capital letter, so "may 3 people" is not a date.
+
+const MONTH = '(?:(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)\\.?|January|February|March|April|May|June|July|August|September|October|November|December)(?![\\p{L}])'
+const DAY = '\\d{1,2}(?:st|nd|rd|th)?'
+const YEAR = '(?:19|20)\\d{2}'
+
+const FULL_DATES: RegExp[] = [
+  new RegExp(`(?<![\\d/.-])\\d{1,2}[/.-]\\d{1,2}[/.-]${YEAR}(?![\\d/])`, 'gu'),
+  new RegExp(`(?<![\\d/.-])${YEAR}-\\d{1,2}-\\d{1,2}(?![\\d/])`, 'gu'),
+  /(?<![\d/.-])\d{1,2}\/\d{1,2}\/\d{2}(?![\d/])/gu,
+  new RegExp(`(?<![\\p{L}\\d])${MONTH}\\s+${DAY},?\\s+${YEAR}(?!\\d)`, 'gu'),
+  new RegExp(`(?<![\\p{L}\\d])${DAY}\\s+(?:of\\s+)?${MONTH},?\\s+${YEAR}(?!\\d)`, 'gu'),
+  new RegExp(`(?<![\\p{L}\\d])${MONTH},?\\s+${YEAR}(?!\\d)`, 'gu'),
+]
+
+const PARTIAL_DATES: RegExp[] = [
+  new RegExp(`(?<![\\p{L}\\d])${MONTH}\\s+${DAY}(?!\\d|,?\\s+${YEAR})`, 'gu'),
+  new RegExp(`(?<![\\p{L}\\d])${DAY}\\s+(?:of\\s+)?${MONTH}(?!\\s*,?\\s*${YEAR})`, 'gu'),
+  /(?<![\d/.-])\d{1,2}\/\d{1,2}(?![\d/])/gu,
+]
+
+// Words that make a date about a person's own life, not about an event in the case.
+const DATE_CUE =
+  /\b(?:born|birth(?:day|date)?|dob|hired|hire date|start(?:ed|ing)? date|started|joined|since|leave|fmla|maternity|paternity|appointment|appt|surgery|procedure|diagnos\w*|treatment|doctor|clinic|hospital|discharged?|return(?:ed|s|ing)? to work|last day|resign\w*|medical)\b/i
+
+const YEAR_AFTER_CUE = new RegExp(`\\b(?:born|hired|joined|started|began|since)\\s+(?:in\\s+|on\\s+)?(${YEAR})(?!\\d)`, 'giu')
+
+/** The text just before and after a spot, kept to the same sentence, to look for a cue word. */
+function nearby(text: string, start: number, end: number): string {
+  const before = text.slice(Math.max(0, start - 90), start)
+  const edge = Math.max(before.lastIndexOf('. '), before.lastIndexOf('\n'))
+  const after = text.slice(end, end + 30)
+  const stop = after.search(/[.\n]/)
+  return `${edge >= 0 ? before.slice(edge + 1) : before} ${stop >= 0 ? after.slice(0, stop) : after}`
+}
+
+/** Every date in `text` that should be hidden by default (see above). Longest match wins where two overlap. */
+export function findDates(text: string): string[] {
+  const found: Array<{ start: number; end: number; value: string }> = []
+  const add = (start: number, value: string) => found.push({ start, end: start + value.length, value })
+  for (const regex of FULL_DATES) for (const m of text.matchAll(regex)) add(m.index, m[0])
+  for (const regex of PARTIAL_DATES) {
+    for (const m of text.matchAll(regex)) {
+      if (DATE_CUE.test(nearby(text, m.index, m.index + m[0].length))) add(m.index, m[0])
+    }
+  }
+  for (const m of text.matchAll(YEAR_AFTER_CUE)) {
+    const year = m[1] ?? ''
+    add(m.index + m[0].length - year.length, year)
+  }
+  found.sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start)
+  const kept: typeof found = []
+  for (const item of found) if (!kept.some((k) => item.start < k.end && item.end > k.start)) kept.push(item)
+  return [...new Set(kept.sort((a, b) => a.start - b.start).map((k) => k.value.trim()))]
+}
 
 function escapeRegex(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

@@ -183,7 +183,7 @@ const WORDS: Record<string, string> = {
   ADDRESS: 'ADDRESS',
   MEDICAL_DETAIL: 'MEDICAL',
   SALARY: 'SALARY',
-  DOB: 'BIRTH DATE',
+  DOB: 'DATE',
   ROLE: 'ROLE',
   DEPT: 'TEAM',
   TENURE: 'TENURE',
