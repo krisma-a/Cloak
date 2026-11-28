@@ -15,6 +15,22 @@
     ],
     "rewrites": [
       {
+        "source": "/app",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/app/**",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/eval",
+        "destination": "/app.html"
+      },
+      {
+        "source": "/usage",
+        "destination": "/app.html"
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

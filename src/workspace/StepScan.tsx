@@ -396,9 +396,10 @@ function browserSetup(): { chrome: boolean; phone: boolean; platform: Platform }
   }
 }
 
-/** The address a phone should open: this site, or the live site when running on this laptop (a phone can't open localhost). */
+/** The address a phone should open: the app on this site, or on the live site when running on this laptop (a phone can't open localhost). */
 function phoneAddress(): string {
-  return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'https://cloak.web.app' : location.origin
+  const site = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'https://cloak.web.app' : location.origin
+  return `${site}/app`
 }
 
 /**

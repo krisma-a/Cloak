@@ -13,7 +13,7 @@ Stack: Vite + React 19 + TypeScript, Firebase JS SDK (`firebase/ai`, App Check, 
 ## Commands
 
 ```bash
-npm run dev          # Vite on :5173. App at /, hidden eval page at /eval and usage dashboard at /usage (unlinked, in the build), dev-only test page at /smoke.html (not in the build)
+npm run dev          # Vite on :5173. Landing page at /, app at /app, hidden eval page at /eval and usage dashboard at /usage (unlinked, in the build), dev-only test page at /smoke.html (not in the build)
 npm test             # node --test "src/**/*.test.ts"
 node --test src/ai/placeholders.test.ts                                   # one file
 node --test --test-name-pattern="restores originals" src/ai/placeholders.test.ts   # one test
@@ -37,6 +37,12 @@ and `VITE_CLOUD_MODEL` (only the built-in default for `cloud_model`; Remote Conf
 re-check → send guard → cloud drafts from placeholder text only → restore real values on this device.
 The placeholder map (`PlaceholderMap`: `originals` + `lookup`) lives in memory only; it is never
 stored, logged or sent. Firestore holds only the counts-only send log (see **Send log**); the Remote Config template is empty.
+
+**Landing page and routes.** Two Vite pages: `index.html` is the static landing page at `/` (`src/landing/`: `content.ts`
+holds every fact and the VIDEO_ID / CAMERA_TEST / TESTIMONIAL / DEVPOST_URL constants, checked by `content.test.ts`; no Firebase,
+it reuses `workspace.css` classes), and `app.html` is the app at `/app` (`src/main.tsx`, unchanged). `firebase.json` rewrites `/app`,
+`/app/**`, `/eval` and `/usage` to `app.html`; `scripts/viteAppRoutes.ts` does the same in dev and preview. "/" opened with `?ai=`
+or a `#` that isn't a landing section goes to `/app` with it intact (`appRedirect()`). Assets and the test-PDF zip are in `public/landing/`.
 
 **Pure vs Firebase split — the key convention.** Anything importing `../firebase` (`redact.ts`,
 `restrict.ts`, `tag.ts`, `draft.ts`, `smoke.tsx`) cannot run under `node --test` (it uses

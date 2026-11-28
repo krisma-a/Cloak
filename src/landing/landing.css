@@ -1,0 +1,663 @@
+/* The landing page at "/". Layout only: every color, font, radius and shadow is the app's own (workspace.css tokens
+   and components: .btn, .where, .panel, .seam, .hl, .tag). Light only, like the app. */
+
+/* The app fills the window and scrolls inside its card; this page scrolls like a normal page. */
+.cloak-app.landing {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+
+.cloak-app.landing main {
+  display: block;
+}
+
+.cloak-app.landing .l-wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.cloak-app.landing p {
+  margin: 0;
+}
+
+.cloak-app.landing a {
+  color: var(--teal-dark);
+}
+
+.cloak-app.landing .l-skip {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 700;
+}
+
+.cloak-app.landing .l-skip:focus {
+  top: 12px;
+}
+
+/* ---------- Nav ---------- */
+.cloak-app.landing .l-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.cloak-app.landing .l-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--teal);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.cloak-app.landing .l-brand img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.cloak-app.landing .l-links {
+  display: flex;
+  gap: 22px;
+}
+
+.cloak-app.landing .l-links a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cloak-app.landing .l-links a:hover {
+  color: var(--teal-dark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.cloak-app.landing .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.cloak-app.landing .btn-primary {
+  color: #fff;
+}
+
+.cloak-app.landing .btn-quiet {
+  color: var(--text);
+}
+
+.cloak-app.landing .l-nav-cta {
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+/* ---------- Type ---------- */
+.cloak-app.landing .l-h1 {
+  max-width: 14ch;
+  margin: 0;
+  font-size: clamp(44px, 8vw, 84px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+
+.cloak-app.landing .l-h2 {
+  max-width: 20ch;
+  margin: 0 0 16px;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.cloak-app.landing .l-accent {
+  color: var(--teal);
+}
+
+.cloak-app.landing .l-h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.cloak-app.landing .l-lead {
+  max-width: 34ch;
+  margin-top: 24px;
+  font-size: clamp(19px, 2.2vw, 23px);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-sub {
+  max-width: 60ch;
+  margin-bottom: 28px;
+  font-size: 18px;
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-note {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* ---------- Hero ---------- */
+.cloak-app.landing .l-hero {
+  padding-top: clamp(40px, 9vw, 110px);
+  padding-bottom: 48px;
+}
+
+.cloak-app.landing .l-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.cloak-app.landing .l-btn {
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 17px;
+}
+
+.cloak-app.landing .l-trust {
+  margin-top: 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* ---------- Demo video: the box keeps its shape before the video loads, so nothing jumps. ---------- */
+.cloak-app.landing .l-video {
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--teal);
+  box-shadow: 0 1px 2px rgba(31, 42, 46, 0.04), 0 8px 24px rgba(31, 42, 46, 0.04);
+}
+
+.cloak-app.landing .l-video video,
+.cloak-app.landing .l-video iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+.cloak-app.landing .l-video-note {
+  margin-top: 10px;
+}
+
+/* ---------- Sections ---------- */
+.cloak-app.landing .l-section {
+  padding-top: clamp(64px, 10vw, 120px);
+}
+
+.cloak-app.landing .l-card {
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(31, 42, 46, 0.04), 0 8px 24px rgba(31, 42, 46, 0.04);
+}
+
+/* How it works: text and picture side by side, swapping sides each step. */
+.cloak-app.landing .l-steps {
+  display: grid;
+  gap: 56px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cloak-app.landing .l-step {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.cloak-app.landing .l-step.is-flip .l-step-text {
+  order: 2;
+}
+
+.cloak-app.landing .l-step-text p {
+  margin-bottom: 18px;
+  font-size: 17px;
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-step-text .l-step-num {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--teal-dark);
+}
+
+.cloak-app.landing .l-step-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal-dark);
+}
+
+.cloak-app.landing .l-step-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--bg);
+}
+
+.cloak-app.landing .l-restore {
+  display: grid;
+  gap: 14px;
+}
+
+/* Before / after: the app's own panels, on a white card like the app's "Your draft" screen. */
+.cloak-app.landing .l-stage {
+  margin-top: 32px;
+  margin-bottom: 14px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgba(31, 42, 46, 0.04), 0 8px 24px rgba(31, 42, 46, 0.04);
+}
+
+/* Results */
+.cloak-app.landing .l-results table,
+.cloak-app.landing .l-camera table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cloak-app.landing .l-results th,
+.cloak-app.landing .l-results td,
+.cloak-app.landing .l-camera th,
+.cloak-app.landing .l-camera td {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.cloak-app.landing .l-results thead th {
+  padding-top: 0;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-results tbody th {
+  width: 42%;
+  padding-right: 20px;
+  font-size: 18px;
+}
+
+.cloak-app.landing .l-row-detail {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The bar's length is the share hidden, inside a track that stands for 100%. */
+.cloak-app.landing .l-track {
+  flex: 1;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.cloak-app.landing .l-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #d6ccbf;
+}
+
+.cloak-app.landing .is-best .l-bar {
+  background: var(--teal);
+}
+
+.cloak-app.landing .l-rate {
+  flex: none;
+  width: 5.4ch;
+  text-align: right;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.cloak-app.landing .is-best .l-rate {
+  color: var(--teal-dark);
+}
+
+.cloak-app.landing .l-results > .l-note {
+  margin-top: 16px;
+}
+
+.cloak-app.landing .l-honest {
+  max-width: 64ch;
+  margin-top: 18px;
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-camera {
+  max-width: 520px;
+  margin-top: 24px;
+}
+
+.cloak-app.landing .l-camera caption {
+  margin-bottom: 4px;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* Testimonial */
+.cloak-app.landing .l-quote {
+  margin: 0;
+  padding: clamp(28px, 5vw, 56px);
+}
+
+.cloak-app.landing .l-quote blockquote {
+  margin: 0;
+}
+
+.cloak-app.landing .l-quote blockquote p {
+  max-width: 28ch;
+  font-size: clamp(26px, 3.6vw, 40px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.cloak-app.landing .l-quote figcaption {
+  display: grid;
+  gap: 2px;
+  margin-top: 28px;
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-quote figcaption strong {
+  font-size: 18px;
+  color: var(--text);
+}
+
+.cloak-app.landing .l-quote figcaption .l-note {
+  margin-top: 10px;
+}
+
+/* Privacy cards */
+.cloak-app.landing .l-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cloak-app.landing .l-grid p {
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-check {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+
+/* Try it */
+.cloak-app.landing .l-try {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 32px;
+  margin-top: 32px;
+}
+
+.cloak-app.landing .l-try-steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 17px;
+}
+
+.cloak-app.landing .l-download {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+/* FAQ */
+.cloak-app.landing .l-faq {
+  display: grid;
+  gap: 12px;
+  max-width: 820px;
+  margin-top: 32px;
+}
+
+.cloak-app.landing .l-faq details {
+  padding: 0;
+}
+
+.cloak-app.landing .l-faq summary {
+  padding: 20px 24px;
+  border-radius: 24px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cloak-app.landing .l-faq details p {
+  padding: 0 24px 22px;
+  color: var(--text-2);
+}
+
+/* Built with */
+.cloak-app.landing .l-built {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 32px;
+  margin-bottom: 24px;
+}
+
+.cloak-app.landing .l-built ul {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cloak-app.landing .l-built li {
+  display: grid;
+  gap: 2px;
+}
+
+.cloak-app.landing .l-built li span {
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-built + .l-sub {
+  margin-bottom: 6px;
+}
+
+/* End and footer */
+.cloak-app.landing .l-end {
+  padding-top: clamp(64px, 10vw, 120px);
+  padding-bottom: 56px;
+  text-align: center;
+}
+
+.cloak-app.landing .l-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-top: 28px;
+  padding-bottom: 40px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.cloak-app.landing .l-sticky {
+  display: none;
+}
+
+/* ---------- Narrow screens: one column, and a Try-it button that stays at the bottom ---------- */
+@media (max-width: 860px) {
+  .cloak-app.landing .l-step,
+  .cloak-app.landing .l-try,
+  .cloak-app.landing .l-built,
+  .cloak-app.landing .l-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cloak-app.landing .l-step {
+    gap: 24px;
+  }
+
+  .cloak-app.landing .l-step.is-flip .l-step-text {
+    order: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .cloak-app.landing .l-wrap {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .cloak-app.landing .l-links,
+  .cloak-app.landing .l-nav-cta {
+    display: none;
+  }
+
+  .cloak-app.landing .l-card,
+  .cloak-app.landing .l-stage {
+    padding: 20px;
+  }
+
+  .cloak-app.landing .l-stage .panel {
+    padding: 18px;
+  }
+
+  .cloak-app.landing .l-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  /* Each result on two lines: the method, then a full-width bar. */
+  .cloak-app.landing .l-results thead {
+    display: none;
+  }
+
+  .cloak-app.landing .l-results tbody tr {
+    display: grid;
+    gap: 10px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cloak-app.landing .l-results tbody th,
+  .cloak-app.landing .l-results tbody td {
+    width: auto;
+    padding: 0;
+    border: 0;
+    font-size: 16px;
+  }
+
+  .cloak-app.landing .l-sticky {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: block;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform 0.2s ease, visibility 0.2s;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .cloak-app.landing .l-sticky.is-on {
+    visibility: visible;
+    transform: none;
+  }
+
+  .cloak-app.landing .l-sticky .btn {
+    width: 100%;
+  }
+
+  /* Room for the sticky button, so it never covers the footer. */
+  .cloak-app.landing .l-footer {
+    padding-bottom: 104px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloak-app.landing .l-sticky {
+    transition: none;
+  }
+}
+
+html:has(.cloak-app.landing) {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.cloak-app.landing) {
+    scroll-behavior: auto;
+  }
+}

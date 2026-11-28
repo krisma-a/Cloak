@@ -4,33 +4,28 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>cloak</title>
+    <title>Cloak</title>
+    <meta
+      name="description"
+      content="Cloak hides names on your laptop, lets Gemini write the HR draft, then puts the names back. Free, no sign-up."
+    />
+    <meta name="theme-color" content="#faf8f5" />
+    <!-- The same font as the app (Plus Jakarta Sans): connect early so headlines don't wait. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- The demo poster is the largest thing on a phone's first screen: fetch it before the script draws the page. -->
+    <link rel="preload" as="image" href="/landing/teaser-poster.jpg" fetchpriority="high" />
     <style>
-      /* Shown before the app's code has arrived. React clears #root when it starts, so this disappears on its own. */
       html { background: #faf8f5; }
-      .boot-note {
-        margin: 0;
-        padding: 48px 24px;
-        text-align: center;
-        font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
-        color: #4a5759;
-      }
-      /* Wait a moment before showing anything, so a fast load never flashes this text. */
-      .boot { opacity: 0; animation: boot-in 0s 0.4s forwards; }
-      .boot-late { display: block; opacity: 0; animation: boot-in 0s 12s forwards; }
-      @keyframes boot-in { to { opacity: 1; } }
     </style>
   </head>
   <body>
-    <div id="root">
-      <p class="boot-note boot" role="status">
-        Loading Cloak…
-        <span class="boot-late">This is taking longer than usual. Check your internet connection, then reload the page.</span>
-      </p>
-    </div>
+    <div id="root"></div>
     <noscript>
-      <p class="boot-note">Cloak needs JavaScript to run. Turn it on in your browser settings, then reload the page.</p>
+      <p style="padding: 48px 24px; font: 16px/1.6 system-ui, sans-serif; color: #4a5759; text-align: center">
+        Cloak needs JavaScript. <a href="/app">Open the app</a>.
+      </p>
     </noscript>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/landing/main.tsx"></script>
   </body>
 </html>

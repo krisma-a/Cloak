@@ -22,7 +22,7 @@ const root = createRoot(document.getElementById('root')!)
 
 // /eval is a hidden page for scoring the redaction pipelines on fake data. Nothing links to it, and its code
 // is only downloaded when this path is opened (see EvalRoute, which also covers loading and a failed download).
-// (Firebase Hosting sends every path to index.html.)
+// (Firebase Hosting sends /app, /eval and /usage to app.html; "/" is the landing page, index.html.)
 // /usage is a hidden live dashboard of tokens and cost per model call (numbers only, see src/ai/usage.ts).
 const path = location.pathname.replace(/\/+$/, '')
 if (path === '/eval') {

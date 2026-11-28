@@ -5,7 +5,7 @@ Write HR case summaries and manager emails with AI, without names, health detail
 ![Cloak screenshot](docs/screenshot.png)
 <!-- Screenshot placeholder: add docs/screenshot.png -->
 
-Live: [cloak.web.app](https://cloak.web.app). Best in desktop Chrome. Built for the Firebase AI Logic #BuildHybridAI hackathon.
+Live: [cloak.web.app](https://cloak.web.app) (overview) and the app at [cloak.web.app/app](https://cloak.web.app/app). Best in desktop Chrome. Built for the Firebase AI Logic #BuildHybridAI hackathon.
 
 ## Run it in 3 commands
 
@@ -15,7 +15,7 @@ cp .env.example .env.local   # then fill in your Firebase web app config
 npm run dev
 ```
 
-Open http://localhost:5173. `npm test` needs no config.
+Open http://localhost:5173/app for the app (http://localhost:5173 is the landing page). `npm test` needs no config.
 
 ## How it works
 
