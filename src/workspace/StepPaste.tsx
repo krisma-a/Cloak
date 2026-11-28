@@ -2,15 +2,11 @@ import { useRef, useState } from 'react'
 import { TEMPLATES } from '../ai/templates.ts'
 import type { CheckMode } from './checkMode.ts'
 import { AlertIcon, TrashIcon, WhereChip } from './icons.tsx'
+import { CASE_TYPES } from './caseTypes.ts'
 import { InfoTip } from './InfoTip.tsx'
 import { SAMPLE_NOTE } from './sampleNote.ts'
 import type { TemplateId } from './types.ts'
 
-const CASE_TYPES: { id: TemplateId; label: string; description: string }[] = [
-  { id: 'investigation', label: 'Investigation', description: 'A workplace complaint.' },
-  { id: 'accommodation', label: 'Accommodation', description: 'A medical or disability request.' },
-  { id: 'termination', label: 'Termination', description: 'Ending employment.' },
-]
 
 interface StepPasteProps {
   notes: string
@@ -92,6 +88,7 @@ export function StepPaste({
   checkMode,
   onCheckModeChange,
 }: StepPasteProps) {
+  const selectedCase = CASE_TYPES.find((c) => c.id === templateId) ?? CASE_TYPES[0]
   // What "Clear" removed, kept in this tab's memory only so "Undo" can put it back. Gone when you type or leave.
   const [cleared, setCleared] = useState<string | null>(null)
   const box = useRef<HTMLTextAreaElement>(null)
@@ -146,7 +143,20 @@ export function StepPaste({
             </label>
           ))}
         </div>
-        <p className="hint">You’ll get: {TEMPLATES[templateId].label}</p>
+        {/* What Cloak does differently for the chosen kind of case, from templates.ts. Read out when it changes. */}
+        <div className="case-detail" aria-live="polite">
+          <p className="case-detail-title">
+            You’ll get: <strong>{TEMPLATES[templateId].label}</strong>
+          </p>
+          <ul className="case-detail-list">
+            <li>
+              <span className="case-detail-key">Sent to the cloud:</span> {selectedCase.sent}
+            </li>
+            {selectedCase.differences.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
       </fieldset>
 
       <div className="field-head">

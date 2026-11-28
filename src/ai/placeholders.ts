@@ -19,9 +19,21 @@ export const CATEGORIES = [
   'TENURE',
   'FAMILY_MEDICAL',
   'OTHER_ID',
+  // Found by code only (rules and the label fixes in entityFixes.ts), never asked of Gemini Nano.
+  'DATE',
+  'ORGANIZATION',
+  'NUMBER',
 ] as const
 
 export type Category = (typeof CATEGORIES)[number]
+
+/**
+ * The categories Gemini Nano may answer with. Kept to the list it was tested with, so its prompt and schema don't
+ * change: DATE, ORGANIZATION and NUMBER come from code (entityFixes.ts relabels Nano's answers).
+ */
+export const NANO_CATEGORIES: readonly Category[] = CATEGORIES.filter(
+  (c) => c !== 'DATE' && c !== 'ORGANIZATION' && c !== 'NUMBER',
+)
 
 export interface Entity {
   text: string
@@ -47,6 +59,12 @@ const PREFIX: Record<Category, string> = {
   // employee's. Every template that withholds MEDICAL must withhold this too (see templates.ts).
   FAMILY_MEDICAL: 'FAMILY_MEDICAL',
   OTHER_ID: 'ID',
+  // A date that is not a birth date (a deadline, a leave start): labelled DATE, not BIRTH DATE.
+  DATE: 'DATE',
+  // An employer, clinic or company name.
+  ORGANIZATION: 'ORG',
+  // A score, a percentage or a handle time: hidden, but it is not pay.
+  NUMBER: 'NUMBER',
 }
 
 /** Every placeholder prefix a map can hold, once each. The send log and its Firestore rules allow only these. */

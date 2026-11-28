@@ -74,6 +74,7 @@ export default function App() {
   // Everything below lives in this tab's memory only. Nothing is saved, logged or sent
   // until "Write the draft".
   const [notes, setNotes] = useState('')
+  const [fromScan, setFromScan] = useState(false) // the notes came from a photo or PDF (OCR), in memory only
   const [templateId, setTemplateId] = useState<TemplateId>('investigation')
   const [base, setBase] = useState<RedactionResult | null>(null) // every detail still a placeholder
   const [kept, setKept] = useState<string[]>([]) // details the person left visible
@@ -326,6 +327,7 @@ export default function App() {
       const result = await writeDraft(outgoing(base, kept), templateId, {
         approved: true,
         accommodation: TEMPLATES[templateId].input === 'restrictions' ? { employee, restrictions } : undefined,
+        fromOcr: fromScan,
       })
       setDraftResult(result)
       if (realAi) track('draft_done', { template: templateId, model: result.usage?.model }) // real drafts only: a demo draft sends nothing
@@ -373,6 +375,7 @@ export default function App() {
   // Wipes everything this tab holds in memory: the notes, the label map, the hidden text, the draft and the choices.
   function wipe() {
     setNotes('')
+    setFromScan(false)
     setTemplateId('investigation')
     setBase(null)
     setKept([])
@@ -406,7 +409,7 @@ export default function App() {
 
   const result = base ? outgoing(base, kept) : null
   // About what the draft will cost: the length of the prompt that would be sent (placeholders only).
-  const estimate = result ? estimateDraftCost(promptLength(result.redactedText, templateId, employee, restrictionsText)) : null
+  const estimate = result ? estimateDraftCost(promptLength(result.redactedText, templateId, employee, restrictionsText, fromScan)) : null
   const onStartScreens = step === 'start' || step === 'scan' || step === 'cleared'
   const hasAnything = (step !== 'start' && step !== 'cleared') || notes.trim() !== ''
   const writeFacts = result
@@ -530,7 +533,10 @@ export default function App() {
 
           {busy === null && !aboutOpen && step === 'start' && (
             <StepStart
-              onPaste={() => goTo('paste')}
+              onPaste={() => {
+                setFromScan(false)
+                goTo('paste')
+              }}
               onScan={() => goTo('scan')}
             />
           )}
@@ -545,6 +551,7 @@ export default function App() {
                 // notes: hidden on this laptop, checked on the review screen, and only then sent. This runs from the
                 // pop-up's click, which Chrome needs to start the private AI download.
                 setNotes(text)
+                setFromScan(true)
                 void hidePrivateDetails(text)
               }}
             />
@@ -762,9 +769,15 @@ function deviceInfo(privateAi: boolean | null): DeviceInfo {
 }
 
 /** The length of the prompt that would go to the cloud, for the cost estimate. */
-function promptLength(redactedText: string, templateId: TemplateId, employee: string, restrictionsText: string): number {
+function promptLength(
+  redactedText: string,
+  templateId: TemplateId,
+  employee: string,
+  restrictionsText: string,
+  fromOcr: boolean,
+): number {
   if (TEMPLATES[templateId].input === 'restrictions') {
     return buildManagerPrompt(employee, restrictionsText.split('\n').map((line) => line.trim()).filter(Boolean)).length
   }
-  return buildDraftPrompt(redactedText, templateId).length
+  return buildDraftPrompt(redactedText, templateId, { fromOcr }).length
 }

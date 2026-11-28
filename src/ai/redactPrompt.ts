@@ -1,10 +1,10 @@
 // The on-device redaction prompt and the JSON schema Gemini Nano must follow.
 // Pure (no Firebase), so tests run in Node. redact.ts sends these to Nano (ONLY_ON_DEVICE).
 
-import { CATEGORIES, type Category, type Entity } from './placeholders.ts'
+import { CATEGORIES, NANO_CATEGORIES, type Category, type Entity } from './placeholders.ts'
 
 // JSON schema Nano must follow (Chrome Prompt API responseConstraint). The category enum comes
-// from CATEGORIES, so ROLE, DEPARTMENT, TENURE and FAMILY_MEDICAL are allowed answers.
+// from NANO_CATEGORIES, so ROLE, DEPARTMENT, TENURE and FAMILY_MEDICAL are allowed answers.
 export const ENTITY_SCHEMA = {
   type: 'object',
   properties: {
@@ -14,7 +14,7 @@ export const ENTITY_SCHEMA = {
         type: 'object',
         properties: {
           text: { type: 'string' },
-          category: { type: 'string', enum: [...CATEGORIES] },
+          category: { type: 'string', enum: [...NANO_CATEGORIES] },
         },
         required: ['text', 'category'],
       },

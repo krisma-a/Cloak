@@ -10,6 +10,7 @@
 // (extendNameSpans), because that model splits "Min-jun" into "Min" + "jun".
 // Developed on Set A only. Set B is the holdout and was not used to choose these rules.
 
+import { addressLineRest, fixEntities } from './entityFixes.ts'
 import { applyEntities, type Entity, type PlaceholderMap } from './placeholders.ts'
 import { medicalTerms, ruleEntities } from './ruleEntities.ts'
 
@@ -102,9 +103,20 @@ export function safetyNet(
   map: PlaceholderMap,
   allow: (entity: Entity) => boolean = () => true,
 ): { text: string; map: PlaceholderMap; added: number } {
-  const entities = [...ruleEntities(text), ...medicalTerms(text), ...groupPhrases(text), ...leftoverNameParts(text)].filter(allow)
-  if (entities.length === 0) return { text, map, added: 0 }
+  const entities = fixEntities(text, [
+    ...ruleEntities(text),
+    ...medicalTerms(text),
+    ...groupPhrases(text),
+    ...leftoverNameParts(text),
+  ]).filter(allow)
   const before = Object.keys(map.originals).length
-  const result = applyEntities(text, entities, map)
+  const first = entities.length ? applyEntities(text, entities, map) : { text, map }
+  const result = hideAddressLines(first.text, first.map)
   return { ...result, added: Object.keys(result.map.originals).length - before }
+}
+
+/** Once part of an address is hidden, the rest of its line too: the house number, street, city, state and ZIP. */
+export function hideAddressLines(text: string, map: PlaceholderMap): { text: string; map: PlaceholderMap } {
+  const rest = addressLineRest(text)
+  return rest.length ? applyEntities(text, rest, map) : { text, map }
 }

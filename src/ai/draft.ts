@@ -49,6 +49,8 @@ export interface DraftOptions {
   accommodation?: AccommodationPlan
   store?: ReceiptStore
   logSend?: SendLogSink | null
+  /** The notes came from a photo or PDF (OCR): the prompt asks the model to fix typos and keep placeholders. */
+  fromOcr?: boolean
 }
 
 // Loaded on demand, so the Firestore SDK stays out of the first page load.
@@ -133,7 +135,7 @@ async function sendDraft(redaction: RedactionResult, templateId: TemplateId, opt
     if (problem || !plan) throw new SendBlockedError(problem ?? 'Not sent: no work restrictions.')
     prompt = buildManagerPrompt(plan.employee, plan.restrictions)
   } else {
-    prompt = buildDraftPrompt(redaction.redactedText, templateId)
+    prompt = buildDraftPrompt(redaction.redactedText, templateId, { fromOcr: options.fromOcr })
   }
 
   // 2. Cloud draft from redacted text (or restrictions) only. The local receipt is saved first.

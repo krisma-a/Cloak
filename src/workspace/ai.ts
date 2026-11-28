@@ -79,7 +79,7 @@ export async function suggestRestrictions(redaction: RedactionResult) {
 export async function writeDraft(
   redaction: RedactionResult,
   templateId: TemplateId,
-  options: { approved: boolean; accommodation?: AccommodationPlan },
+  options: { approved: boolean; accommodation?: AccommodationPlan; fromOcr?: boolean },
 ): Promise<DraftResult> {
   if (!realAiEnabled()) return demo.writeDraft(redaction, templateId, options)
   return (await import('../ai/draft.ts')).draft(redaction, templateId, options)

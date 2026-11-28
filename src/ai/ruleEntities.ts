@@ -3,6 +3,7 @@
 
 import { editDistance } from '../rules/fuzzy.ts'
 import { findDates, findLeaks, type LeakCategory } from '../rules/rules.ts'
+import { addressEntities, dateCategory, orgEntities } from './entityFixes.ts'
 import { maskPlaceholders, type Category, type Entity } from './placeholders.ts'
 
 // What each fixed-shape rule match should be hidden as.
@@ -23,8 +24,10 @@ export function ruleEntities(text: string): Entity[] {
     const category = RULE_TO_CATEGORY[leak.category]
     return category ? [{ text: leak.text, category }] : []
   })
-  // Dates are hidden by default but are not leaks, so a person can keep one visible (see findDates()).
-  return [...found, ...findDates(text).map((date) => ({ text: date, category: 'DATE_OF_BIRTH' as const }))]
+  // Dates are hidden by default but are not leaks, so a person can keep one visible (see findDates()). BIRTH DATE
+  // only next to "birth", "DOB" or "born"; any other date is DATE.
+  const dates = findDates(text).map((date) => ({ text: date, category: dateCategory(text, date) }))
+  return [...found, ...dates, ...addressEntities(text), ...orgEntities(text)]
 }
 
 // Common medical terms for the backup path. Not complete: the review step still matters.
@@ -36,7 +39,9 @@ const MEDICAL_TERMS = [
   'hiv', 'aids', 'asthma', 'migraines?', 'arthritis', 'multiple sclerosis', 'lupus',
   "crohn'?s(?: disease)?", 'ibs', 'hypertension', 'high blood pressure', 'heart disease',
   'heart attack', 'angina', 'arrhythmia', 'heart condition', 'stroke', 'surgery', 'dialysis', 'insulin', 'chronic pain', 'back injury',
-  'carpal tunnel', 'long covid', 'covid-19', 'hearing loss', 'eating disorder',
+  'carpal tunnel', 'long covid', 'sciatica', 'celiac disease', 'sickle cell(?: disease| anemia)?', 'herniated disc',
+  'disc herniation', 'dementia', 'concussion', 'pneumonia', 'influenza', 'flu', 'fever', 'nausea', 'vomiting',
+  'dizziness', 'vertigo', 'shortness of breath', 'covid-19', 'hearing loss', 'eating disorder',
   'substance use disorder', 'alcoholism', 'rehab', 'antidepressants?', 'schizophrenia', 'ocd',
   ...[
     'sertraline', 'fluoxetine', 'escitalopram', 'citalopram', 'bupropion', 'metformin', 'lisinopril', 'prednisone',
@@ -54,6 +59,7 @@ const FUZZY_TERMS = [
   'surgery', 'stroke', 'sertraline', 'fluoxetine', 'escitalopram', 'citalopram', 'bupropion', 'metformin',
   'lisinopril', 'prednisone', 'gabapentin', 'adderall', 'wellbutrin', 'oxycodone', 'hydrocodone', 'methotrexate',
   'levothyroxine', 'atorvastatin', 'amlodipine', 'chemo', 'lupus', 'xanax', 'zoloft', 'prozac', 'lexapro', 'ozempic',
+  'sciatica', 'dementia', 'concussion', 'pneumonia', 'influenza', 'nausea', 'dizziness',
 ]
 // Everyday words one or two letters from a term, or the start of one. Never medical on their own.
 const NOT_MEDICAL = new Set([

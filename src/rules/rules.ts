@@ -74,10 +74,16 @@ const PATTERNS: Array<{ category: LeakCategory; regex: RegExp }> = [
     category: 'AGE',
     regex: /\b(?:aged?\s+\d{1,2}|\d{1,2}[\s-]years?[\s-]old)\b/gi,
   },
-  // EMP-40912, EID 55120, ID#88231, E10293
-  { category: 'EMPLOYEE_ID', regex: /\b(?:EMP|EID|ID|E)[-#: ]?\d{4,}\b/gi },
-  // Letter-prefixed IDs: BSL-5560, PCH-30981, SR-11407, #NG-77304. Capitals only, so "a 60-day PIP" and "Mon" stay.
-  { category: 'EMPLOYEE_ID', regex: /(?<![\p{L}\p{N}#])#?[A-Z]{2,4}-\d{4,6}(?!\d)/gu },
+  // EMP-40912, EID 55120, ID#88231, E10293, ID-2026-0147 (the whole number, every "-0147" part included)
+  { category: 'EMPLOYEE_ID', regex: /\b(?:EMP|EID|ID|E)[-#: ]?\d{4,}(?:-\d{2,6})*\b/gi },
+  // Letter-prefixed IDs: BSL-5560, PCH-30981, SR-11407, #NG-77304, and case numbers with a suffix: ER-2026-0147,
+  // INV-2026-0089, Lv-2026-0312 (OCR may lower a capital). Hidden whole: a partial ID ("ER-2026" of "ER-2026-0147")
+  // would leave the rest visible. Starts with a capital and needs 4+ digits, so "a 60-day PIP" and "Mon" stay; a
+  // month ("Oct-2026") is not an ID.
+  {
+    category: 'EMPLOYEE_ID',
+    regex: /(?<![\p{L}\p{N}#])#?(?!(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-)[A-Z][A-Za-z]{1,3}-\d{4,6}(?:-\d{2,6})*(?![\p{N}])/gu,
+  },
 ]
 
 // ---------------------------------------------------------------------------------------------
@@ -124,6 +130,11 @@ function nearby(text: string, start: number, end: number): string {
   const after = text.slice(end, end + 30)
   const stop = after.search(/[.\n]/)
   return `${edge >= 0 ? before.slice(edge + 1) : before} ${stop >= 0 ? after.slice(0, stop) : after}`
+}
+
+/** True when a word near this spot (same sentence) makes a date private: born, hired, leave, appointment... */
+export function hasPrivateDateCue(text: string, start: number, end: number): boolean {
+  return DATE_CUE.test(nearby(text, start, end))
 }
 
 /** Every date in `text` that should be hidden by default (see above). Longest match wins where two overlap. */

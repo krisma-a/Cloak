@@ -26,7 +26,8 @@ import {
 } from './placeholders.ts'
 import { buildPrompt, ENTITY_SCHEMA, parseEntities } from './redactPrompt.ts'
 import { medicalTerms, ruleEntities } from './ruleEntities.ts'
-import { extendNameSpans, safetyNet } from './safetyNet.ts'
+import { extendNameSpans, hideAddressLines, safetyNet } from './safetyNet.ts'
+import { fixEntities } from './entityFixes.ts'
 import { hideNameParts } from './nameParts.ts'
 
 /** Names already known for this case (listed by hand, or found on an earlier page), hidden as people up front. */
@@ -128,7 +129,8 @@ async function redactWithNano(text: string, maxRetries: number, knownNames: stri
   for (let i = 0; i <= maxRetries; i++) {
     attempts++
     const generated = await generateLogged('redact', nanoModel(), buildPrompt(current, missed)) // throws if Nano fails
-    ;({ text: current, map } = applyEntities(current, parseEntities(generated.text).filter(allowedByPolicy), map))
+    // Better labels and whole numbers first (entityFixes.ts): a deadline is a DATE, a percentage is not SALARY.
+    ;({ text: current, map } = applyEntities(current, fixEntities(current, parseEntities(generated.text)).filter(allowedByPolicy), map))
 
     if (i === 0) {
       const names = await namesPromise
@@ -201,8 +203,9 @@ async function redactWithoutNano(
   const entities = [...knownNameEntities(knownNames), ...ruleEntities(text), ...medicalTerms(text)]
   if (engine === 'browser-model') entities.push(...(await findNamesAndPlaces(text)))
 
-  const applied = applyEntities(text, entities)
-  const { text: redactedText, map } = hideNameParts(applied.text, applied.map)
+  const applied = applyEntities(text, fixEntities(text, entities))
+  const lines = hideAddressLines(applied.text, applied.map)
+  const { text: redactedText, map } = hideNameParts(lines.text, lines.map)
   const leaks = findLeaks(redactedText, [...sensitiveStrings(map), ...knownNames])
   return {
     status: leaks.length ? 'blocked' : 'ok',

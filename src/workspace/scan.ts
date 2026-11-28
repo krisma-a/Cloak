@@ -617,6 +617,9 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   TENURE: 'Time at company',
   FAMILY_MEDICAL: 'Family medical',
   OTHER_ID: 'ID number',
+  DATE: 'Date',
+  ORGANIZATION: 'Organization',
+  NUMBER: 'Number',
 }
 
 /** Where a box sits on the shown picture, in percent, so it lines up at any size. Clamped to the picture. */

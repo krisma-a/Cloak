@@ -5,7 +5,7 @@
 //   kept  placeholders the person chose to leave visible
 // What would be sent is outgoing(base, kept): kept details written back in, and dropped from the map.
 
-import { applyEntities, countByPrefix, restore, sensitiveStrings } from '../ai/placeholders.ts'
+import { applyEntities, countByPrefix, HEALTH_PREFIXES, restore, sensitiveStrings } from '../ai/placeholders.ts'
 import type { Category, PlaceholderMap } from '../ai/placeholders.ts'
 import type { DraftResult } from '../ai/draft.ts'
 import type { RedactionResult } from '../ai/redact.ts'
@@ -97,9 +97,30 @@ export function reviewItems(segments: readonly Segment[]): ReviewItem[] {
   return [...items.values()]
 }
 
-/** Keep a detail visible, or hide it again. */
+/**
+ * Health details are withheld from every draft (29 CFR 1630.14(c)(1)), so they can never be shown to the AI: no
+ * "Show this to the AI?" for them.
+ */
+export function isLocked(placeholder: string): boolean {
+  return HEALTH_PREFIXES.some((prefix) => placeholder.startsWith(`[${prefix}_`))
+}
+
+/**
+ * Show one hidden detail to the AI (after the person confirms). Only that one item; a health detail stays hidden.
+ * Returns a new list.
+ */
+export function showToAi(kept: readonly string[], placeholder: string): string[] {
+  return isLocked(placeholder) || kept.includes(placeholder) ? [...kept] : [...kept, placeholder]
+}
+
+/** Hide a shown detail again. No confirm needed: hiding is always the safe way. */
+export function hideAgain(kept: readonly string[], placeholder: string): string[] {
+  return kept.filter((p) => p !== placeholder)
+}
+
+/** Keep a detail visible, or hide it again. A health detail can't be kept visible. */
 export function toggleKept(kept: readonly string[], placeholder: string): string[] {
-  return kept.includes(placeholder) ? kept.filter((p) => p !== placeholder) : [...kept, placeholder]
+  return kept.includes(placeholder) ? hideAgain(kept, placeholder) : showToAi(kept, placeholder)
 }
 
 /**
@@ -183,7 +204,10 @@ const WORDS: Record<string, string> = {
   ADDRESS: 'ADDRESS',
   MEDICAL_DETAIL: 'MEDICAL',
   SALARY: 'SALARY',
-  DOB: 'DATE',
+  DOB: 'BIRTH DATE',
+  DATE: 'DATE',
+  ORG: 'ORG',
+  NUMBER: 'NUMBER',
   ROLE: 'ROLE',
   DEPT: 'TEAM',
   TENURE: 'TENURE',

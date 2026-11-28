@@ -30,7 +30,7 @@ service cloud.firestore {
     }
 
     function countKeys() {
-      return ['EMPLOYEE', 'ID', 'EMAIL', 'PHONE', 'ADDRESS', 'MEDICAL_DETAIL', 'SALARY', 'DOB', 'ROLE', 'DEPT', 'TENURE', 'FAMILY_MEDICAL'];
+      return ['EMPLOYEE', 'ID', 'EMAIL', 'PHONE', 'ADDRESS', 'MEDICAL_DETAIL', 'SALARY', 'DOB', 'ROLE', 'DEPT', 'TENURE', 'FAMILY_MEDICAL', 'DATE', 'ORG', 'NUMBER'];
     }
 
     function stepNames() {
@@ -62,7 +62,10 @@ service cloud.firestore {
         && countOk(counts, 'ROLE')
         && countOk(counts, 'DEPT')
         && countOk(counts, 'TENURE')
-        && countOk(counts, 'FAMILY_MEDICAL');
+        && countOk(counts, 'FAMILY_MEDICAL')
+        && countOk(counts, 'DATE')
+        && countOk(counts, 'ORG')
+        && countOk(counts, 'NUMBER');
     }
 
     // A step may be missing, but if it is there it names one of the fixed places.

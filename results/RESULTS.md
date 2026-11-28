@@ -4,6 +4,37 @@ Run on 2026-11-24. Set B is the holdout set: 60 fake notes with 516 planted priv
 
 **Biggest weakness:** nothing catches what Gemini Nano misses: the send guard blocked 0 of 60 notes, so all 11 missed details (1 name, 2 misspelled medical terms, 2 salaries, 2 ages and 4 job or team phrases) would still have been sent to the cloud.
 
+## Update: camera retest fixes (2026-11-28)
+
+Found in a camera retest of 10 fake documents ("What to hide"). What changed ([src/ai/entityFixes.ts](../src/ai/entityFixes.ts),
+[src/rules/rules.ts](../src/rules/rules.ts), [src/ai/ruleEntities.ts](../src/ai/ruleEntities.ts)):
+
+- **Addresses:** street lines (`900 Harbor Boulevard`, `1145 Mariposa Court, Apt 2B`), `City, ST 93001`, ZIP and ZIP+4 after a
+  state or right after a street. Once part of an address is hidden, the rest of that line is too (`900 Harbor [ADDRESS]`,
+  `[ADDRESS], [ADDRESS] 93001`).
+- **Organisations (new label ORG):** after "Employer:" or "work at", names ending in Foods, Living, Medicine, Clinic, Hospital,
+  Inc, LLC, Group, Logistics, Freight or Hotel(s) (OCR typos allowed), and OCR spellings of a found one.
+- **Labels:** BIRTH DATE only next to "birth", "DOB" or "born", otherwise **DATE** (new); percentages, scores and handle times
+  are **NUMBER** (new), never SALARY; weekday names are not addresses; words with no digit are not IDs; `lbs` / `kg` weight limits
+  are not medical.
+- **Whole numbers:** case and ID numbers are hidden with their suffix (`ER-2026-0147`, `INV-2026-0089`, `Lv-2026-0312`), and a
+  number a model cut short (`441` of `4417`) is widened.
+- **Medical keywords:** symptoms (`fever`, `nausea`, `dizziness`...), `sciatica`, `celiac disease`, `sickle cell disease`,
+  `herniated disc`, `dementia` (and typo matching for some).
+
+Tuned on Set A only. Set B was run **once**, after all changes. Gemini Nano is not available on this machine, so the label fixes
+for Nano's answers are covered by unit tests ([entityFixes.test.ts](../src/ai/entityFixes.test.ts)), not by these numbers, and
+the Nano headline below was **not** re-run.
+
+| Method | Set A before → after | Set B before → after | Over-hidden (A, B) |
+| --- | --- | --- | --- |
+| Rules only | 34.2% → **40.7%** (173 → 206 of 506) | 33.1% → **39.1%** (171 → 202 of 516) | 0 → 0 of 174, 0 → 0 of 182 |
+| Full Cloak, backup engine | 81.6% → **82.8%** (413 → 419 of 506) | 81.0% → **82.0%** (418 → 423 of 516) | 0 → 0 of 174, 0 → 0 of 182 |
+
+New misses: none on Set A (both methods: every item missed after was missed before). Names on Set B (backup engine): 190 → 191
+of 199; the 8 still missed are reversed or lower-case names the name model doesn't see (`VILLALOBOS, DANIELA`, `Bui, Minh`,
+`Noor aNsser`...) or short nicknames (`Tmo`, `Mide`). The send guard blocked 0 of 60 notes on both sets.
+
 ## Update: date rules (2026-11-27)
 
 What changed ([src/rules/rules.ts](../src/rules/rules.ts), `findDates()`): full dates in every common way of writing them

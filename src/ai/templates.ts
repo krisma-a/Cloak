@@ -69,10 +69,18 @@ Rules:
 - Never create new placeholders. Write "____" for anything the notes do not say.
 - Neutral, professional tone. Plain text, no markdown.`
 
-/** The full prompt sent to the cloud model. Contains only redacted text. */
-export function buildDraftPrompt(redactedText: string, templateId: TemplateId): string {
+/**
+ * Added only when the notes came from a photo or PDF (OCR), which misspells words. The example uses our real
+ * placeholder format, so the model sees the same tokens it is told to keep.
+ */
+export const OCR_RULE = `- This text came from OCR and may contain misspellings. Fix obvious typos in the draft.
+  Never change, merge or remove placeholder tokens like [EMPLOYEE_1]; keep each exactly as written.`
+
+/** The full prompt sent to the cloud model. Contains only redacted text. `fromOcr`: the notes came from a scan. */
+export function buildDraftPrompt(redactedText: string, templateId: TemplateId, options: { fromOcr?: boolean } = {}): string {
   const template = TEMPLATES[templateId]
-  return `${COMMON_RULES}\n\nTask:\n${template.instructions}\n\nRedacted case notes:\n<<<\n${redactedText}\n>>>`
+  const rules = options.fromOcr ? `${COMMON_RULES}\n${OCR_RULE}` : COMMON_RULES
+  return `${rules}\n\nTask:\n${template.instructions}\n\nRedacted case notes:\n<<<\n${redactedText}\n>>>`
 }
 
 /**

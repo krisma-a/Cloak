@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { confirmNoNames, hideNames, splitNames } from '../ai/guard.ts'
 import type { Category } from '../ai/placeholders.ts'
+import { ConfirmDialog } from './ConfirmDialog.tsx'
 import { WhereChip } from './icons.tsx'
 import { InfoTip } from './InfoTip.tsx'
 import {
   buildSegments,
   fixLeaks,
   customPrefix,
+  hideAgain,
   hideText,
+  isLocked,
   labelGivesAway,
   HIDE_CHOICES,
   makeLabeler,
   outgoing,
   reviewItems,
-  toggleKept,
+  showToAi,
 } from './review.ts'
 import type { RedactionResult } from './types.ts'
 
@@ -43,6 +46,8 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
   const [typed, setTyped] = useState('')
   const [namesInput, setNamesInput] = useState('')
   const [message, setMessage] = useState<string | null>(null)
+  // The hidden detail the person clicked: "Show this to the AI?" waits for their yes. One item at a time.
+  const [asking, setAsking] = useState<string | null>(null)
 
   const label = makeLabeler(base.map)
   const segments = buildSegments(base, kept)
@@ -225,22 +230,22 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
                     type="button"
                     className="kept"
                     title="Click to hide this again"
-                    onClick={() => onChange({ base, kept: toggleKept(kept, segment.placeholder) })}
+                    onClick={() => onChange({ base, kept: hideAgain(kept, segment.placeholder) })}
                   >
                     {segment.original}
                   </button>
                 )
               }
-              const showing = peeking === segment.placeholder
               return (
                 <button
                   key={index}
                   type="button"
-                  className={showing ? 'label is-peek' : 'label'}
-                  aria-label={showing ? undefined : `Hidden ${label(segment.placeholder)}. Click to peek.`}
-                  onClick={() => peek(segment.placeholder)}
+                  className="label"
+                  aria-haspopup="dialog"
+                  aria-label={`Hidden ${label(segment.placeholder)}. ${isLocked(segment.placeholder) ? 'Health details stay hidden.' : 'Click to see it, or show it to the AI.'}`}
+                  onClick={() => setAsking(segment.placeholder)}
                 >
-                  {showing ? segment.original : label(segment.placeholder)}
+                  {label(segment.placeholder)}
                 </button>
               )
             })}
@@ -375,14 +380,21 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
                       )}
                       {item.count > 1 && <span className="count">×{item.count}</span>}
                     </span>
-                    <button
-                      type="button"
-                      className="mini-btn"
-                      aria-label={item.hidden ? `Keep ${label(item.placeholder)} visible` : `Hide ${item.original} again`}
-                      onClick={() => onChange({ base, kept: toggleKept(kept, item.placeholder) })}
-                    >
-                      {item.hidden ? 'Keep visible' : 'Hide again'}
-                    </button>
+                    {item.hidden && isLocked(item.placeholder) ? (
+                      <span className="mini-lock">Always hidden</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="mini-btn"
+                        aria-label={item.hidden ? `Show ${label(item.placeholder)} to the AI` : `Hide ${item.original} again`}
+                        aria-haspopup={item.hidden ? 'dialog' : undefined}
+                        onClick={() =>
+                          item.hidden ? setAsking(item.placeholder) : onChange({ base, kept: hideAgain(kept, item.placeholder) })
+                        }
+                      >
+                        {item.hidden ? 'Show to AI' : 'Hide again'}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -390,6 +402,40 @@ export function StepReview({ base, kept, onChange, onBack, onContinue }: StepRev
           )}
         </section>
       </div>
+
+      {asking !== null && isLocked(asking) ? (
+        <ConfirmDialog
+          open
+          title="Health details stay hidden"
+          confirmLabel="OK"
+          cancelLabel="Close"
+          onConfirm={() => setAsking(null)}
+          onCancel={() => setAsking(null)}
+        >
+          <p>
+            <strong>{base.map.originals[asking]}</strong> is a health detail. Cloak never shows health details to the AI, so
+            it can’t be un-hidden.
+          </p>
+        </ConfirmDialog>
+      ) : (
+        <ConfirmDialog
+          open={asking !== null}
+          title="Show this to the AI?"
+          confirmLabel="Show to the AI"
+          cancelLabel="Keep hidden"
+          onConfirm={() => {
+            if (asking) onChange({ base, kept: showToAi(kept, asking) })
+            setAsking(null)
+          }}
+          onCancel={() => setAsking(null)}
+        >
+          <p>
+            <strong>{asking ? base.map.originals[asking] : ''}</strong> is hidden as {asking ? label(asking) : ''}. If you
+            show it, the AI will see it as written, everywhere it appears in your notes.
+          </p>
+          <p>You can hide it again before you write the draft.</p>
+        </ConfirmDialog>
+      )}
 
       <div className="actions">
         <button type="button" className="btn btn-quiet" onClick={onBack}>

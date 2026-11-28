@@ -60,6 +60,9 @@ The cloud draft took 53 s on average (5 calls, free tier). The 99.0% is optimist
 
 - **Gemini Nano needs desktop Chrome** on a capable laptop. Other browsers, phones and weaker laptops get basic checks, which catch less.
 - **Unusual names and misspellings slip through.** Short or odd names and misspelled health terms ("mltiple sclerosis") are the most common misses. Always review before sending.
+- **Organisation names need a cue.** Code finds them after "Employer:" or "work at", or with a known ending (Foods, Clinic, Hospital, Inc, LLC...). Others are left to Gemini Nano and your review.
+- **Address rules are US-shaped.** House number, street, city, state and ZIP are hidden on US-style lines. Other formats are left to Gemini Nano and your review.
+- **Label fixes for Gemini Nano are unit-tested, not measured.** BIRTH DATE vs DATE, NUMBER instead of SALARY, weekdays, weight limits and cut-off numbers can't be scored without Nano, which doesn't run on the dev machines.
 - **Handwriting isn't supported.** Scanning reads printed text with Tesseract.js on the device. Handwritten notes need typing.
 - **The backup engine isn't Firebase.** Basic checks use a small name model that runs in the page (Transformers.js) plus rules.
 - **The free tier is slow and shared.** The cloud draft can take up to a minute, and a busy day can hit the quota (429).
