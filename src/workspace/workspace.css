@@ -4558,3 +4558,32 @@
 .cloak-app .is-todo .stepper-dot {
   border-style: dashed;
 }
+
+/* ---------- Kinds of case: a chip with one plain line beside it ---------- */
+.cloak-app .case-types {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cloak-app .case-type {
+  display: grid;
+  grid-template-columns: minmax(150px, max-content) 1fr;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.cloak-app .case-type .pill {
+  justify-self: start;
+}
+
+.cloak-app .case-type-desc {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+@media (max-width: 400px) {
+  .cloak-app .case-type {
+    grid-template-columns: minmax(138px, max-content) 1fr;
+    gap: 4px 10px;
+  }
+}

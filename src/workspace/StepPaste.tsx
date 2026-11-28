@@ -6,10 +6,10 @@ import { InfoTip } from './InfoTip.tsx'
 import { SAMPLE_NOTE } from './sampleNote.ts'
 import type { TemplateId } from './types.ts'
 
-const CASE_TYPES: { id: TemplateId; label: string }[] = [
-  { id: 'investigation', label: 'Investigation' },
-  { id: 'accommodation', label: 'Accommodation' },
-  { id: 'termination', label: 'Termination' },
+const CASE_TYPES: { id: TemplateId; label: string; description: string }[] = [
+  { id: 'investigation', label: 'Investigation', description: 'A workplace complaint.' },
+  { id: 'accommodation', label: 'Accommodation', description: 'A medical or disability request.' },
+  { id: 'termination', label: 'Termination', description: 'Ending employment.' },
 ]
 
 interface StepPasteProps {
@@ -119,19 +119,31 @@ export function StepPaste({
       </p>
 
       <fieldset className="pills">
-        <legend>What kind of case is this?</legend>
-        <div className="pill-row">
-          {CASE_TYPES.map(({ id, label }) => (
-            <label key={id} className="pill">
-              <input
-                type="radio"
-                name="case-type"
-                value={id}
-                checked={templateId === id}
-                onChange={() => onTemplateChange(id)}
-              />
-              <span>{label}</span>
-            </label>
+        <legend>
+          What kind of case is this?
+          <InfoTip label="How to pick a kind of case">
+            Pick the closest match. It decides which kind of draft you get, and you can still change it before you write
+            the draft.
+          </InfoTip>
+        </legend>
+        <div className="pill-row case-types">
+          {CASE_TYPES.map(({ id, label, description }) => (
+            <div key={id} className="case-type">
+              <label className="pill">
+                <input
+                  type="radio"
+                  name="case-type"
+                  value={id}
+                  checked={templateId === id}
+                  onChange={() => onTemplateChange(id)}
+                  aria-describedby={`case-type-${id}`}
+                />
+                <span>{label}</span>
+              </label>
+              <span id={`case-type-${id}`} className="case-type-desc">
+                {description}
+              </span>
+            </div>
           ))}
         </div>
         <p className="hint">You’ll get: {TEMPLATES[templateId].label}</p>
