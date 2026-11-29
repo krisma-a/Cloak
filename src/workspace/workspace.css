@@ -94,16 +94,13 @@
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .cloak-app .brand-home:focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 3px;
-}
-
-.cloak-app .brand-home:disabled {
-  cursor: default;
 }
 
 .cloak-app .brand-logo {

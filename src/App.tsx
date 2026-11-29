@@ -104,6 +104,7 @@ export default function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [writeOpen, setWriteOpen] = useState(false)
   const [clearAllOpen, setClearAllOpen] = useState(false)
+  const [homeOpen, setHomeOpen] = useState(false) // the logo goes to the landing page, which clears this tab's work
   const [backTarget, setBackTarget] = useState<StepId | null>(null) // set when leaving the draft needs a yes first
   const [autoCleared, setAutoCleared] = useState<number | null>(null) // minutes, when the privacy timer cleared the work
   function changeA11y(next: A11ySettings) {
@@ -428,17 +429,22 @@ export default function App() {
       <div className="shell">
         <header className="top">
           <h1 className="brand">
-            <button
-              type="button"
+            {/* The logo is a link to the landing page ("/"). Leaving the app drops everything it holds in memory, so
+                with work in progress (or a model still running) it asks first. */}
+            <a
+              href="/"
               className="brand-home"
-              onClick={() => leaveTo('start')}
-              disabled={busy !== null}
-              aria-label="Cloak, back to the main page"
-              title="Back to the main page"
+              aria-label="Cloak home page"
+              title="Cloak home page"
+              onClick={(event) => {
+                if (busy === null && !hasAnything) return
+                event.preventDefault()
+                setHomeOpen(true)
+              }}
             >
               <img src={logo} alt="" className="brand-logo" />
               Cloak
-            </button>
+            </a>
             {onStartScreens ? null : <span className="brand-sub">Case workspace</span>}
           </h1>
           <button
@@ -636,6 +642,24 @@ export default function App() {
       </div>
       <UsageDialog open={usageOpen} onClose={() => setUsageOpen(false)} last={lastCost} version={costVersion} />
       <ModeDialog open={modeOpen} onClose={() => setModeOpen(false)} realAi={realAi} onRealAiChange={chooseRealAi} />
+      <ConfirmDialog
+        open={homeOpen}
+        title="Go to the Cloak home page?"
+        confirmLabel="Go to the home page"
+        cancelLabel="Stay here"
+        tone="danger"
+        onConfirm={() => {
+          setHomeOpen(false)
+          wipe()
+          location.assign('/')
+        }}
+        onCancel={() => setHomeOpen(false)}
+      >
+        <p>
+          Leaving clears your notes, the hidden details and any draft from this tab.
+          {draftResult ? ' Use “Save draft” first if you want to keep it.' : ''}
+        </p>
+      </ConfirmDialog>
       <ConfirmDialog
         open={writeOpen && summary !== null && !paused}
         title={realAi ? 'Write the draft?' : 'Write the demo draft?'}
