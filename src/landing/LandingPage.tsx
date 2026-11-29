@@ -178,6 +178,15 @@ export function LandingPage() {
     return () => observer.disconnect()
   }, [])
 
+  // The top bar stays on screen; once the page has scrolled it gets a hairline so it reads as above the content.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   // The sticky Try-it button (phones only) shows once the hero's own buttons have scrolled out of view.
   const heroActions = useRef<HTMLDivElement>(null)
   const [heroVisible, setHeroVisible] = useState(true)
@@ -195,20 +204,22 @@ export function LandingPage() {
       <a className="l-skip" href="#main">
         Skip to content
       </a>
-      <header className="l-wrap l-nav" id="top">
-        <a className="l-brand" href="/" aria-label="Cloak home">
-          <img src={logo} alt="" width={40} height={40} />
-          <span>Cloak</span>
-        </a>
-        <nav aria-label="Sections" className="l-links">
-          <a href="#how">How it works</a>
-          <a href="#results">Results</a>
-          <a href="#privacy">Privacy</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <a className="btn btn-primary l-nav-cta" href={APP_URL}>
-          Try it live
-        </a>
+      <header className={`l-topbar${scrolled ? ' is-scrolled' : ''}`} id="top">
+        <div className="l-wrap l-nav">
+          <a className="l-brand" href="/" aria-label="Cloak home">
+            <img src={logo} alt="" width={40} height={40} />
+            <span>Cloak</span>
+          </a>
+          <nav aria-label="Sections" className="l-links">
+            <a href="#how">How it works</a>
+            <a href="#results">Results</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <a className="btn btn-primary l-nav-cta" href={APP_URL}>
+            Try it live
+          </a>
+        </div>
       </header>
 
       <main id="main">

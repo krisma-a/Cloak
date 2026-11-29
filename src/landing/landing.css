@@ -45,7 +45,25 @@
   top: 12px;
 }
 
-/* ---------- Nav ---------- */
+/* ---------- Nav: stays at the top of the screen while the page scrolls ---------- */
+.cloak-app.landing .l-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.cloak-app.landing .l-topbar.is-scrolled {
+  border-bottom-color: var(--border);
+}
+
+/* Section links stop below the bar, not under it. */
+.cloak-app.landing [id] {
+  scroll-margin-top: 96px;
+}
+
 .cloak-app.landing .l-nav {
   display: flex;
   align-items: center;
@@ -675,7 +693,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloak-app.landing .l-sticky {
+  .cloak-app.landing .l-sticky,
+  .cloak-app.landing .l-topbar {
     transition: none;
   }
 }
