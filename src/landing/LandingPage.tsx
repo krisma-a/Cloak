@@ -155,6 +155,29 @@ const PRIVACY = [
 
 export function LandingPage() {
   const sample = useSample()
+  // The page's one reveal: the testimonial fades in the first time it scrolls into view. Without JavaScript, with
+  // reduced motion, or if the observer is missing, it is simply there.
+  const quote = useRef<HTMLElement>(null)
+  const [quoteIn, setQuoteIn] = useState(false)
+  useEffect(() => {
+    const target = quote.current
+    if (!target || typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setQuoteIn(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setQuoteIn(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.25 },
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [])
+
   // The sticky Try-it button (phones only) shows once the hero's own buttons have scrolled out of view.
   const heroActions = useRef<HTMLDivElement>(null)
   const [heroVisible, setHeroVisible] = useState(true)
@@ -390,7 +413,7 @@ export function LandingPage() {
         </section>
 
         <section className="l-wrap l-section" aria-label="What a tester said">
-          <figure className="l-card l-quote">
+          <figure ref={quote} className={`l-card l-quote l-reveal${quoteIn ? ' is-in' : ''}`}>
             <blockquote>
               <p>“{TESTIMONIAL.quote}”</p>
             </blockquote>

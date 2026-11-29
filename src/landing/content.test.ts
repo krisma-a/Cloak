@@ -38,6 +38,7 @@ test('the footer names who built it', () => {
 
 test('there is exactly one testimonial, with its caption', () => {
   assert.equal(TESTIMONIAL.name, 'Kim Antonio')
+  assert.deepEqual(TESTIMONIAL.roles, ['Campus Registrar', 'Former Quality Assurance Manager'])
   assert.equal(TESTIMONIAL.caption, 'After testing Cloak with fictional records.')
 })
 
