@@ -170,10 +170,17 @@ export function LandingPage() {
           observer.unobserve(entry.target)
         }
       },
-      { threshold: 0.35 },
+      // Start just before the text comes up from the bottom of the screen, so it is in before you reach it.
+      { threshold: 0, rootMargin: '0px 0px 10% 0px' },
     )
+    // Once a sweep is done, drop the mask, so the text is never left part-hidden.
+    const done = (event: TransitionEvent) => {
+      const el = event.target as HTMLElement
+      if (el.classList.contains('is-in') && event.propertyName === 'opacity') el.classList.remove('is-armed', 'is-in')
+    }
     for (const el of targets) {
       el.classList.add('is-armed')
+      el.addEventListener('transitionend', done)
       observer.observe(el)
     }
     return () => observer.disconnect()
