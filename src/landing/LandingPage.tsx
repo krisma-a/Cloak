@@ -29,7 +29,7 @@ import {
 /** A headline in two short parts; the second is in the app's teal. */
 function Headline({ as: Tag = 'h2', first, second, id }: { as?: 'h1' | 'h2'; first: string; second?: string; id?: string }) {
   return (
-    <Tag className={Tag === 'h1' ? 'l-h1' : 'l-h2'} id={id}>
+    <Tag className={Tag === 'h1' ? 'l-h1' : 'l-h2'} id={id} data-sweep={Tag === 'h2' ? '' : undefined}>
       {first}
       {second && (
         <>
@@ -155,26 +155,27 @@ const PRIVACY = [
 
 export function LandingPage() {
   const sample = useSample()
-  // The page's one reveal: the testimonial fades in the first time it scrolls into view. Without JavaScript, with
-  // reduced motion, or if the observer is missing, it is simply there.
-  const quote = useRef<HTMLElement>(null)
-  const [quoteIn, setQuoteIn] = useState(false)
+  // Text sweeps in from left to right the first time it scrolls into view (headlines and the testimonial). Text is
+  // only hidden once this has armed it, so without JavaScript or with reduced motion it is simply there.
+  const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const target = quote.current
-    if (!target || typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setQuoteIn(true)
-      return
-    }
+    const page = root.current
+    if (!page || typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const targets = [...page.querySelectorAll<HTMLElement>('[data-sweep]')].filter((el) => el.getBoundingClientRect().top > innerHeight)
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setQuoteIn(true)
-          observer.disconnect()
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          entry.target.classList.add('is-in')
+          observer.unobserve(entry.target)
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.35 },
     )
-    observer.observe(target)
+    for (const el of targets) {
+      el.classList.add('is-armed')
+      observer.observe(el)
+    }
     return () => observer.disconnect()
   }, [])
 
@@ -200,7 +201,7 @@ export function LandingPage() {
   const faq = FAQ.filter((item): item is { question: string; answer: string } => item.answer !== null)
 
   return (
-    <div className="cloak-app landing">
+    <div className="cloak-app landing" ref={root}>
       <a className="l-skip" href="#main">
         Skip to content
       </a>
@@ -424,11 +425,11 @@ export function LandingPage() {
         </section>
 
         <section className="l-wrap l-section" aria-label="What a tester said">
-          <figure ref={quote} className={`l-card l-quote l-reveal${quoteIn ? ' is-in' : ''}`}>
+          <figure className="l-card l-quote">
             <blockquote>
-              <p>“{TESTIMONIAL.quote}”</p>
+              <p data-sweep="">“{TESTIMONIAL.quote}”</p>
             </blockquote>
-            <figcaption>
+            <figcaption data-sweep="" className="l-sweep-late">
               <strong>{TESTIMONIAL.name}</strong>
               {TESTIMONIAL.roles.map((role) => (
                 <span key={role}>{role}</span>
