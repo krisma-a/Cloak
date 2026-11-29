@@ -124,6 +124,8 @@ const HEALTH_WORDS = new RegExp(
       'physicians?', 'clinic\\w*', 'hospital\\w*', 'medical\\w*', 'health\\w*', 'disabilit\\w+', 'disabled',
       'impair\\w+', 'injur\\w+', 'surger\\w+', 'blood sugar', 'glucose', 'chronic', 'pain(?:ful)?',
       'flare[- ]?ups?', 'pregnan\\w+',
+      // These give a pregnancy away just as surely ("until maternity leave begins in March").
+      'maternit\\w*', 'prenatal', 'antenatal', 'postpartum', 'obstetric\\w*',
     ].join('|') +
     ')(?![\\p{L}\\p{N}])',
   'iu',

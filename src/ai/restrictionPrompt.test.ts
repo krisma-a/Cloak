@@ -134,6 +134,23 @@ test('a restriction the redactor hid inside the medical detail is kept, and heal
   assert.match(restrictionProblem('no standing because of advises', n.map, n.text) ?? '', /hidden health detail \("advises"\)/)
 })
 
+test('a restriction that gives a pregnancy away (maternity leave) is rejected', () => {
+  const n = redactNote('Rachel Kim is 22 weeks pregnant. She asked for a stool at the front desk until her maternity leave.', [
+    ['Rachel Kim', 'PERSON'],
+    ['22 weeks pregnant', 'MEDICAL'],
+  ])
+  const r = rewrite(n, [
+    ['WORKSTATION', 'a stool at the front desk until maternity leave begins in March'],
+    ['WORKSTATION', 'a stool at the front desk'],
+    ['SCHEDULE', 'time off for prenatal appointments'],
+  ])
+  assert.deepEqual(r.kept.map((k) => k.text), ['a stool at the front desk'])
+  assert.equal(r.dropped, 2)
+  for (const bad of ['until maternity leave begins', 'postpartum return plan', 'leave for obstetric visits']) {
+    assert.match(restrictionProblem(bad, n.map, n.text) ?? '', /health wording/, bad)
+  }
+})
+
 test('names, placeholders, contact details and pay are rejected', () => {
   for (const bad of ['Maria needs breaks', '[MEDICAL_DETAIL_1] related breaks', 'call 555-201-7788 about breaks', 'pay stays $68,500 during breaks']) {
     assert.notEqual(restrictionProblem(bad, main.map, main.text), null, bad)
