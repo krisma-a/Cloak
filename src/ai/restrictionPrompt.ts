@@ -136,14 +136,23 @@ export function healthWording(text: string): string | null {
 
 const wordsOf = (text: string): string[] => text.toLowerCase().match(/\p{L}{5,}/gu) ?? []
 
-/** Long words from the hidden health details that the visible notes do not already use. */
+// Words that describe the work itself, not a health reason. A hidden health detail can hold the restriction too
+// ("pregnant; Dr. advises no standing for more than 2 hours"), and the correct suggestion ("no standing for more
+// than 2 hours") must not be dropped for repeating these. Health wording is still caught by HEALTH_WORDS.
+const WORK_WORDS: ReadonlySet<string> = new Set([
+  'standing', 'sitting', 'lifting', 'hours', 'minutes', 'breaks', 'shift', 'shifts', 'schedule', 'remote', 'weekly',
+  'daily', 'pounds', 'duties', 'overtime', 'nights', 'morning', 'afternoon', 'evening', 'heavy', 'carrying',
+  'climbing', 'driving', 'typing', 'screen', 'chair', 'leave', 'early',
+])
+
+/** Long words from the hidden health details that the visible notes do not already use, apart from work words. */
 function hiddenHealthWords(map: PlaceholderMap, redactedText: string): Set<string> {
   const visible = new Set(wordsOf(redactedText))
   const hidden = new Set<string>()
   for (const [placeholder, original] of Object.entries(map.originals)) {
     const prefix = placeholder.slice(1, placeholder.lastIndexOf('_'))
     if (!(HEALTH_PREFIXES as readonly string[]).includes(prefix)) continue
-    for (const word of wordsOf(original)) if (!visible.has(word)) hidden.add(word)
+    for (const word of wordsOf(original)) if (!visible.has(word) && !WORK_WORDS.has(word)) hidden.add(word)
   }
   return hidden
 }
