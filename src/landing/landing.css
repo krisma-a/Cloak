@@ -374,6 +374,16 @@
   background: #d6ccbf;
 }
 
+/* The bars grow from zero when the table scrolls into view (LandingPage.tsx), each row a beat after the last. */
+.cloak-app.landing .l-results.is-grown .l-bar {
+  transition: width 1.4s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* The numbers keep their width while they count, so nothing shifts. */
+.cloak-app.landing .l-rate {
+  font-variant-numeric: tabular-nums;
+}
+
 .cloak-app.landing .is-best .l-bar {
   background: var(--teal);
 }

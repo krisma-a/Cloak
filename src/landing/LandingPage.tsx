@@ -41,6 +41,36 @@ function Headline({ as: Tag = 'h2', first, second, id }: { as?: 'h1' | 'h2'; fir
   )
 }
 
+// The results animate like the gallery GIF: when the table comes into view, each bar grows from zero and its number
+// counts up with it, one row after another. Screen readers get the final number straight away.
+const GROW_MS = 1400
+const ROW_DELAY_MS = 180
+const easeOut = (t: number): number => 1 - Math.pow(1 - t, 3)
+
+/** A percentage that counts up from 0 to `rate` ("89.0%") once `run` is true. */
+function CountUp({ rate, run, delay }: { rate: string; run: boolean; delay: number }) {
+  const target = Number.parseFloat(rate)
+  const [shown, setShown] = useState<number | null>(null)
+  useEffect(() => {
+    if (!run) return
+    let frame = 0
+    const start = performance.now() + delay
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / GROW_MS))
+      setShown(target * easeOut(t))
+      if (t < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [run, target, delay])
+  return (
+    <>
+      <span className="sr-only">{rate}</span>
+      <span aria-hidden="true">{`${(shown ?? 0).toFixed(1)}%`}</span>
+    </>
+  )
+}
+
 function TryButton({ className = '' }: { className?: string }) {
   return (
     <a className={`btn btn-primary l-btn ${className}`} href={APP_URL}>
@@ -184,6 +214,31 @@ export function LandingPage() {
       observer.observe(el)
     }
     return () => observer.disconnect()
+  }, [])
+
+  // The results table: armed (bars at zero) once JavaScript runs, then grown when it scrolls into view. Reduced motion
+  // or no observer: it simply shows the numbers.
+  const results = useRef<HTMLDivElement>(null)
+  const [resultsState, setResultsState] = useState<'still' | 'armed' | 'grown'>('still')
+  useEffect(() => {
+    const target = results.current
+    if (!target || typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame = 0
+    // Bars at zero first, then grown a frame later, so they animate even when the table is already on screen.
+    setResultsState('armed')
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+        frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => setResultsState('grown'))))
+      },
+      { threshold: 0.35 },
+    )
+    observer.observe(target)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   // The top bar stays on screen; once the page has scrolled it gets a hairline so it reads as above the content.
@@ -373,7 +428,7 @@ export function LandingPage() {
           <p className="l-sub">
             Share of planted private details hidden, on {RESULTS.set}: {RESULTS.notes} fake notes, {RESULTS.details} details.
           </p>
-          <div className="l-card l-results">
+          <div className={`l-card l-results is-${resultsState}`} ref={results}>
             <table>
               <caption className="sr-only">Results on {RESULTS.set}</caption>
               <thead>
@@ -383,7 +438,7 @@ export function LandingPage() {
                 </tr>
               </thead>
               <tbody>
-                {RESULTS.rows.map((row) => (
+                {RESULTS.rows.map((row, index) => (
                   <tr key={row.method} className={row.method === 'Full Cloak' ? 'is-best' : undefined}>
                     <th scope="row">
                       {row.method}
@@ -392,9 +447,14 @@ export function LandingPage() {
                     <td>
                       <div className="l-meter">
                         <span className="l-track" aria-hidden="true">
-                          <span className="l-bar" style={{ width: row.rate }} />
+                          <span
+                            className="l-bar"
+                            style={{ width: resultsState === 'armed' ? '0%' : row.rate, transitionDelay: `${index * ROW_DELAY_MS}ms` }}
+                          />
                         </span>
-                        <span className="l-rate">{row.rate}</span>
+                        <span className="l-rate">
+                          {resultsState === 'still' ? row.rate : <CountUp rate={row.rate} run={resultsState === 'grown'} delay={index * ROW_DELAY_MS} />}
+                        </span>
                       </div>
                     </td>
                   </tr>
