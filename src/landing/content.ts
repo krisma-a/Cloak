@@ -31,7 +31,7 @@ export const CAMERA_TEST: ReadonlyArray<{ label: string; reached: number; total:
 /** The only testimonial on the page. */
 export const TESTIMONIAL = {
   quote: 'Cloak saves time, assures safety, peace of mind, and minimizes human error.',
-  name: 'Kim Antonio',
+  name: 'Kim Perez',
   roles: ['Campus Registrar', 'Former Quality Assurance Manager'],
   caption: 'After testing Cloak with fictional records.',
 }
