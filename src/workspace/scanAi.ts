@@ -87,7 +87,7 @@ export async function blackOut(image: HTMLCanvasElement, ocr: OcrResult, onReche
   if (!(result.canvas instanceof HTMLCanvasElement)) throw new Error('The blacked-out copy isn’t a page canvas.')
   return {
     status: 'ok',
-    boxes: result.boxes.map(({ x, y, width, height, category }) => ({ x, y, width, height, category })),
+    boxes: result.boxes.map(({ x, y, width, height, category, detail }) => ({ x, y, width, height, category, detail })),
     redacted: result.canvas,
     review: result.review,
     needsReview: result.needsReview,

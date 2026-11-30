@@ -39,6 +39,7 @@ import {
   fileKind,
   fitWithin,
   hiddenByCategory,
+  detailCount,
   hiddenCountLabel,
   isChromeBrowser,
   isPhone,
@@ -1488,7 +1489,7 @@ export function StepScan({ onBack, onDraft, onScanDone, basicChecks = false }: S
     const blocked = unreadablePages(pages.map((p) => ({ unreadable: p.blocked })))
     const toCheck = pages.reduce((sum, p) => sum + p.review.length, 0)
     const unclear = unreadablePages(pages.map((p) => ({ unreadable: p.redacted !== null && p.unclear })))
-    const totalHidden = pages.reduce((sum, p) => sum + p.boxes.length, 0)
+    const totalHidden = pages.reduce((sum, p) => sum + detailCount(p.boxes), 0)
     const isPdf = phase.source === 'pdf'
 
     const clearOnEscape = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -1554,7 +1555,7 @@ export function StepScan({ onBack, onDraft, onScanDone, basicChecks = false }: S
                   <span className="scan-page-text">
                     <span className="scan-page-name">Page {index + 1}</span>
                     <span className={p.redacted ? 'scan-page-count' : 'scan-page-count is-warn'}>
-                      {p.redacted ? hiddenCountLabel(p.boxes.length) : p.blocked ? 'Not safe' : 'Couldn’t read'}
+                      {p.redacted ? hiddenCountLabel(detailCount(p.boxes)) : p.blocked ? 'Not safe' : 'Couldn’t read'}
                     </span>
                   </span>
                 </button>
@@ -1597,7 +1598,7 @@ export function StepScan({ onBack, onDraft, onScanDone, basicChecks = false }: S
                     src={page.redacted.url}
                     width={page.width}
                     height={page.height}
-                    alt={`Blacked-out copy${isPdf ? ` of page ${current + 1}` : ''}, ${hiddenCountLabel(page.boxes.length).toLowerCase()}`}
+                    alt={`Blacked-out copy${isPdf ? ` of page ${current + 1}` : ''}, ${hiddenCountLabel(detailCount(page.boxes)).toLowerCase()}`}
                   />
                   <span className="scan-wipe-line" aria-hidden="true" />
                   <span className="scan-wipe-tag is-copy" aria-hidden="true">
@@ -1614,7 +1615,7 @@ export function StepScan({ onBack, onDraft, onScanDone, basicChecks = false }: S
                         type="button"
                         className={`scan-box${box.manual ? ' is-manual' : ''}${active === index ? ' is-active' : ''}${litCategory === (box.manual ? 'MANUAL' : box.category) ? ' is-lit' : ''}${labelBelow(box, page.height) ? ' label-below' : ''}`}
                         style={boxPercent(box, page.width, page.height)}
-                        aria-label={`Hidden detail ${index + 1} of ${page.boxes.length}: ${label}`}
+                        aria-label={`Black box ${index + 1} of ${page.boxes.length}: ${label}`}
                         onMouseEnter={() => setActive(index)}
                         onMouseLeave={() => setActive((now) => (now === index ? null : now))}
                         onFocus={() => setActive(index)}

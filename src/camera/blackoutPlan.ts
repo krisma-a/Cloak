@@ -18,7 +18,7 @@
 // What may leave the laptop: only `redactedText` (placeholders, no real values). Never the image, never the boxes'
 // words: a box carries a category and a position, nothing else.
 
-import type { Category } from '../ai/placeholders.ts'
+import { categoryOfPrefix, type Category } from '../ai/placeholders.ts'
 import { editDistance } from '../rules/fuzzy.ts'
 import type { OcrResult, OcrWord } from './ocr.ts'
 import type { RecheckResult } from './recheck.ts'
@@ -41,6 +41,11 @@ export type BoxSource = 'word' | 'partial' | 'line' | 'recheck'
 export interface BlackoutBox extends Rect {
   category: Category
   source: BoxSource
+  /**
+   * Which hidden detail the box covers: its placeholder ("[EMPLOYEE_1]"), never the text. A detail can take several
+   * boxes (every mention, every line), so the screens count details by this, not by boxes.
+   */
+  detail?: string
 }
 
 /** The parts of a redaction result this file reads (RedactionResult in src/ai/redact.ts has them all). */
@@ -169,24 +174,9 @@ export function findInLines(ocrText: string, words: readonly OcrWord[], key: str
 // ---------------------------------------------------------------------------------------------
 // Boxes
 
-/** "[EMPLOYEE_2]" -> PERSON. Placeholder prefixes are not category names (see PREFIX in placeholders.ts). */
-const CATEGORY_OF_PREFIX: Record<string, Category> = {
-  EMPLOYEE: 'PERSON',
-  ID: 'OTHER_ID',
-  EMAIL: 'EMAIL',
-  PHONE: 'PHONE',
-  ADDRESS: 'ADDRESS',
-  MEDICAL_DETAIL: 'MEDICAL',
-  SALARY: 'SALARY',
-  DOB: 'DATE_OF_BIRTH',
-  ROLE: 'ROLE',
-  DEPT: 'DEPARTMENT',
-  TENURE: 'TENURE',
-  FAMILY_MEDICAL: 'FAMILY_MEDICAL',
-}
-
+/** "[EMPLOYEE_2]" -> PERSON. Uses the app's own prefix table (placeholders.ts), so a new kind of detail is never mislabelled. */
 export function categoryOf(placeholder: string): Category {
-  return CATEGORY_OF_PREFIX[placeholder.slice(1, placeholder.lastIndexOf('_'))] ?? 'OTHER_ID'
+  return categoryOfPrefix(placeholder.slice(1, placeholder.lastIndexOf('_'))) ?? 'OTHER_ID'
 }
 
 function clampRect(rect: Rect, size: { width: number; height: number }): Rect {
@@ -232,10 +222,10 @@ export function planBlackout(
 
   // A box already inside another one (a name part inside the full name's box) adds nothing, so it is skipped.
   const within = (a: Rect, b: Rect) => a.x >= b.x && a.y >= b.y && a.x + a.width <= b.x + b.width && a.y + a.height <= b.y + b.height
-  const add = (rects: Rect[], category: Category, source: BoxSource) => {
+  const add = (rects: Rect[], category: Category, source: BoxSource, detail: string) => {
     for (const rect of rects) {
       if (rect.width === 0 || rect.height === 0 || boxes.some((box) => within(rect, box))) continue
-      boxes.push({ ...rect, category, source })
+      boxes.push({ ...rect, category, source, detail })
     }
   }
 
@@ -247,7 +237,7 @@ export function planBlackout(
     const matches = findInWords(stream, key)
     if (matches.length > 0) {
       for (const match of matches) {
-        add(boxesAround(match.words.map((i) => ocr.words[i]).filter((w) => w !== undefined), padding, size), category, match.source)
+        add(boxesAround(match.words.map((i) => ocr.words[i]).filter((w) => w !== undefined), padding, size), category, match.source, placeholder)
       }
       continue
     }
@@ -257,7 +247,7 @@ export function planBlackout(
       unplaced += 1
       continue
     }
-    add(boxesAround(lineWords, padding, size), category, 'line')
+    add(boxesAround(lineWords, padding, size), category, 'line', placeholder)
   }
 
   const review = ocr.words

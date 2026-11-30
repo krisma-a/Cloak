@@ -71,6 +71,11 @@ test('categoryOf maps placeholder prefixes back to categories', () => {
   assert.equal(categoryOf('[DOB_1]'), 'DATE_OF_BIRTH')
   assert.equal(categoryOf('[ID_3]'), 'OTHER_ID')
   assert.equal(categoryOf('[FAMILY_MEDICAL_1]'), 'FAMILY_MEDICAL')
+  // The kinds added after the camera retest: a date, an organisation and a score are not "ID number".
+  assert.equal(categoryOf('[DATE_1]'), 'DATE')
+  assert.equal(categoryOf('[ORG_2]'), 'ORGANIZATION')
+  assert.equal(categoryOf('[NUMBER_1]'), 'NUMBER')
+  assert.equal(categoryOf('[CLIENT_1]'), 'OTHER_ID') // a label the person made up
 })
 
 test('a two-word name gets one padded box over both words, and nothing else is covered', async () => {
@@ -254,10 +259,10 @@ test('an email OCR split at the @ is still redacted and covered ("jordan.example
 test('padding is clamped to the image edges', () => {
   const ocr: OcrResult = { text: 'Jordan', words: [{ text: 'Jordan', x: 1, y: 2, w: 60, h: 20, line: 0, confidence: 90 }] }
   const plan = planBlackout(ocr, { jordan: '[EMPLOYEE_1]' }, { width: 63, height: 24 }, { padding: 6 })
-  assert.deepEqual(plan.boxes, [{ x: 0, y: 0, width: 63, height: 24, category: 'PERSON', source: 'word' }])
+  assert.deepEqual(plan.boxes, [{ x: 0, y: 0, width: 63, height: 24, category: 'PERSON', source: 'word', detail: '[EMPLOYEE_1]' }])
 })
 
-test('boxes carry a position, a category and how they were placed, never the hidden text', async () => {
+test('boxes carry a position, a category, how they were placed and which placeholder, never the hidden text', async () => {
   const ocr = page([['Jordan', 'Example', 'has', 'asthma']])
   const { parts } = fakeParts((text) =>
     redaction(text, [
@@ -271,7 +276,8 @@ test('boxes carry a position, a category and how they were placed, never the hid
   assert.deepEqual(result.boxes.map((b) => b.category).sort(), ['MEDICAL', 'PERSON'])
   const json = JSON.stringify({ boxes: result.boxes, review: result.review })
   for (const secret of ['Jordan', 'Example', 'asthma']) assert.ok(!json.includes(secret), secret)
-  assert.ok(result.boxes.every((b) => Object.keys(b).sort().join() === 'category,height,source,width,x,y'))
+  assert.ok(result.boxes.every((b) => Object.keys(b).sort().join() === 'category,detail,height,source,width,x,y'))
+  assert.deepEqual(result.boxes.map((b) => b.detail).sort(), ['[EMPLOYEE_1]', '[MEDICAL_DETAIL_1]'])
   assert.equal(result.redactedText, '[EMPLOYEE_1] has [MEDICAL_DETAIL_1]')
 })
 
@@ -332,4 +338,24 @@ test('every spelling of a found name gets a box on the photo, including a part a
     for (const word of ocr.words.filter((w) => w.text === name)) assert.ok(plan.boxes.some((box) => covers(box, word)), `${name} on line ${word.line}`)
   }
   assert.ok(!plan.boxes.some((box) => covers(box, ocr.words.find((w) => w.text === 'Signed') as OcrWord)))
+})
+
+test('every box says which detail it covers, so a name said three times is one detail', async () => {
+  const ocr = page([
+    ['Rachel', 'Kim', 'asked', 'for', 'day', 'shifts.'],
+    ['Rachel', 'Kim', 'works', 'at', 'Pacific', 'Crest', 'Hotels.'],
+    ['Sincerely,', 'Rachel', 'Kim'],
+  ])
+  const { parts } = fakeParts((text) =>
+    redaction(text, [
+      { text: 'Rachel Kim', category: 'PERSON' },
+      { text: 'Pacific Crest Hotels', category: 'ORGANIZATION' },
+    ]),
+  )
+  const result = await runBlackout('page', ocr, parts)
+  assert.equal(result.status, 'ok')
+  if (result.status !== 'ok') return
+  assert.equal(result.boxes.length, 4)
+  assert.deepEqual([...new Set(result.boxes.map((b) => b.detail))].sort(), ['[EMPLOYEE_1]', '[ORG_1]'])
+  assert.deepEqual(result.boxes.map((b) => b.category).sort(), ['ORGANIZATION', 'PERSON', 'PERSON', 'PERSON'])
 })

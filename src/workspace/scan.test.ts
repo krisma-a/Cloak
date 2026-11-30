@@ -54,6 +54,7 @@ import {
   loadCameraId,
   platformOf,
   saveCameraId,
+  detailCount,
   hiddenByCategory,
   liveHint,
   resultHeadline,
@@ -592,5 +593,30 @@ describe('letterCrop', () => {
 
   it('keeps a camera that is already narrower than Letter whole', () => {
     assert.deepEqual(letterCrop(720, 1280), { sx: 0, sy: 0, sw: 720, sh: 1280 })
+  })
+})
+
+describe('detailCount', () => {
+  const at = { x: 0, y: 0, width: 1, height: 1 }
+  it('counts each detail once, however many boxes it took, and each box drawn by hand on its own', () => {
+    const boxes = [
+      { ...at, category: 'PERSON' as const, detail: '[EMPLOYEE_1]' },
+      { ...at, category: 'PERSON' as const, detail: '[EMPLOYEE_1]' },
+      { ...at, category: 'PERSON' as const, detail: '[EMPLOYEE_1]' },
+      { ...at, category: 'ADDRESS' as const, detail: '[ADDRESS_1]' },
+      { ...at, category: 'ADDRESS' as const, detail: '[ADDRESS_1]' },
+      { ...at, category: 'OTHER_ID' as const, manual: true },
+      { ...at, category: 'OTHER_ID' as const, manual: true },
+    ]
+    assert.equal(detailCount(boxes), 4)
+    assert.deepEqual(
+      hiddenByCategory(boxes).map((r) => `${r.label} ${r.count}`),
+      ['Address 1', 'Name 1', 'Hidden by you 2'],
+    )
+    assert.equal(resultHeadline({ hidden: detailCount(boxes), pages: 1, noCopy: false, unclear: false }).title, '4 details blacked out')
+  })
+
+  it('still counts boxes with no detail one by one', () => {
+    assert.equal(detailCount([{ ...at, category: 'PERSON' }, { ...at, category: 'PERSON' }]), 2)
   })
 })

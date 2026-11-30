@@ -22,6 +22,18 @@ export interface ScanBox extends Rect {
   category: Category
   /** Added by the person ("Hide more"), not found by Cloak. */
   manual?: boolean
+  /** The hidden detail this box covers (its placeholder, never the text). One detail can take several boxes. */
+  detail?: string
+}
+
+/** What to count a box as: its detail, so every mention and every line of one detail counts once. A box drawn by hand, or one with no detail, counts on its own. */
+function detailKey(box: ScanBox, index: number): string {
+  return !box.manual && box.detail ? `d:${box.detail}` : `b:${index}`
+}
+
+/** How many details the boxes hide: each detail once, however many boxes it took. */
+export function detailCount(boxes: readonly ScanBox[]): number {
+  return new Set(boxes.map(detailKey)).size
 }
 
 // ---------- Camera ----------
@@ -641,25 +653,28 @@ export function labelBelow(box: Rect, height: number): boolean {
 
 /** "Name: 2, Medical detail: 1", most first, then in label order. */
 export function summarize(boxes: readonly ScanBox[]): Array<{ label: string; count: number }> {
-  const counts = new Map<string, number>()
-  for (const box of boxes) {
+  const seen = new Map<string, Set<string>>()
+  boxes.forEach((box, index) => {
     const label = CATEGORY_LABELS[box.category]
-    counts.set(label, (counts.get(label) ?? 0) + 1)
-  }
-  return [...counts]
-    .map(([label, count]) => ({ label, count }))
+    seen.set(label, (seen.get(label) ?? new Set()).add(detailKey(box, index)))
+  })
+  return [...seen]
+    .map(([label, details]) => ({ label, count: details.size }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
 }
 
-/** The hidden details on one page, one row per category, most first, with the category kept so rows can light up boxes. */
+/**
+ * The hidden details on one page, one row per category, most first, with the category kept so rows can light up boxes.
+ * Each detail counts once, however many boxes it took (a name said three times is one name).
+ */
 export function hiddenByCategory(boxes: readonly ScanBox[]): Array<{ category: Category | 'MANUAL'; label: string; count: number }> {
-  const counts = new Map<Category | 'MANUAL', number>()
-  for (const box of boxes) {
+  const seen = new Map<Category | 'MANUAL', Set<string>>()
+  boxes.forEach((box, index) => {
     const key = box.manual ? 'MANUAL' : box.category
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  }
-  return [...counts]
-    .map(([category, count]) => ({ category, label: category === 'MANUAL' ? 'Hidden by you' : CATEGORY_LABELS[category], count }))
+    seen.set(key, (seen.get(key) ?? new Set()).add(detailKey(box, index)))
+  })
+  return [...seen]
+    .map(([category, details]) => ({ category, label: category === 'MANUAL' ? 'Hidden by you' : CATEGORY_LABELS[category], count: details.size }))
     .sort((a, b) => Number(a.category === 'MANUAL') - Number(b.category === 'MANUAL') || b.count - a.count || a.label.localeCompare(b.label))
 }
 

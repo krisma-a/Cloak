@@ -67,6 +67,16 @@ const PREFIX: Record<Category, string> = {
   NUMBER: 'NUMBER',
 }
 
+/**
+ * The category a placeholder prefix stands for: "EMPLOYEE" -> PERSON, "ORG" -> ORGANIZATION. "ID" is shared by employee
+ * and other IDs and reads as OTHER_ID. A prefix the person made up ("CLIENT") is not here.
+ */
+const CATEGORY_OF_PREFIX: Readonly<Record<string, Category>> = Object.fromEntries(CATEGORIES.map((c) => [PREFIX[c], c]))
+
+export function categoryOfPrefix(prefix: string): Category | undefined {
+  return CATEGORY_OF_PREFIX[prefix]
+}
+
 /** Every placeholder prefix a map can hold, once each. The send log and its Firestore rules allow only these. */
 export const PLACEHOLDER_PREFIXES: readonly string[] = [...new Set(Object.values(PREFIX))]
 

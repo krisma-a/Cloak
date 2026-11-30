@@ -22,6 +22,8 @@ export interface MustHide {
   /** How many words it spans in the note ("Dan Reyes" = 2), so a multi-word value is looked for across words. */
   words: number
   category: Category
+  /** The detail it belongs to: its placeholder, never the text. */
+  detail: string
 }
 
 /** Every string the redaction hid (full values, name parts and other spellings), plus each word of a multi-word name. */
@@ -30,7 +32,7 @@ export function mustNotAppear(map: { originals: Readonly<Record<string, string>>
   const add = (text: string, placeholder: string) => {
     const key = matchKey(text)
     if (key.length < 3 || NAME_TITLES.has(key) || found.has(key)) return
-    found.set(key, { key, words: Math.max(1, text.trim().split(/\s+/).length), category: categoryOf(placeholder) })
+    found.set(key, { key, words: Math.max(1, text.trim().split(/\s+/).length), category: categoryOf(placeholder), detail: placeholder })
   }
   for (const [placeholder, original] of Object.entries(map.originals)) {
     add(original, placeholder)
@@ -44,6 +46,7 @@ export function mustNotAppear(map: { originals: Readonly<Record<string, string>>
 export interface Survivor {
   words: number[]
   category: Category
+  detail?: string
 }
 
 /**
@@ -68,7 +71,7 @@ export function findSurvivors(words: readonly OcrWord[], items: readonly MustHid
         const id = indexes.join(',')
         if (seen.has(id)) continue
         seen.add(id)
-        hits.push({ words: indexes, category: item.category })
+        hits.push({ words: indexes, category: item.category, detail: item.detail })
       }
     }
   }
@@ -100,8 +103,8 @@ export function survivorBoxes(
   hits: readonly Survivor[],
   size: { width: number; height: number },
   padding = 4,
-): { boxes: Array<Rect & { category: Category }>; unplaced: number } {
-  const boxes: Array<Rect & { category: Category }> = []
+): { boxes: Array<Rect & { category: Category; detail?: string }>; unplaced: number } {
+  const boxes: Array<Rect & { category: Category; detail?: string }> = []
   let unplaced = 0
   for (const hit of hits) {
     const hitWords = hit.words.map((index) => words[index])
@@ -114,7 +117,9 @@ export function survivorBoxes(
       unplaced += 1
       continue
     }
-    for (const rect of boxesAround(target, padding, size)) if (rect.width > 0 && rect.height > 0) boxes.push({ ...rect, category: hit.category })
+    for (const rect of boxesAround(target, padding, size)) {
+      if (rect.width > 0 && rect.height > 0) boxes.push({ ...rect, category: hit.category, detail: hit.detail })
+    }
   }
   return { boxes, unplaced }
 }
@@ -135,7 +140,7 @@ export type RecheckResult<Canvas> =
       blob?: Blob
       /** How many missed details were found and blacked out (0 = the first copy was already clean). */
       fixed: number
-      boxes: Array<Rect & { category: Category }>
+      boxes: Array<Rect & { category: Category; detail?: string }>
     }
   | { status: 'blocked'; fixed: number; left: number }
 
@@ -152,7 +157,7 @@ export async function recheckPhoto<Canvas>(
   const rounds = options.rounds ?? RECHECK_ROUNDS
   let fixed = 0
   let blob: Blob | undefined
-  const boxes: Array<Rect & { category: Category }> = []
+  const boxes: Array<Rect & { category: Category; detail?: string }> = []
   if (items.length === 0) return { status: 'ok', canvas, fixed, boxes }
   for (let round = 0; ; round++) {
     const ocr = await parts.read(canvas)
