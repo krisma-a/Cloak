@@ -305,7 +305,10 @@ export default function App() {
       setSuggestNote(
         found.items.length > 0
           ? 'Suggestions added. Please edit them.'
-          : (found.note ?? 'No suggestions. Type the restrictions yourself.'),
+          : found.dropped > 0
+            ? // The model did suggest some, but every one mentioned a health detail, so none can go to a manager.
+              `Cloak held back ${found.dropped} ${found.dropped === 1 ? 'suggestion' : 'suggestions'} that mentioned health details. Type the restrictions yourself.`
+            : (found.note ?? 'No suggestions. Type the restrictions yourself.'),
       )
     } catch {
       setSuggestNote('We couldn’t suggest any. Type the restrictions yourself.')
