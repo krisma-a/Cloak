@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { EVAL_CLAIM } from './aboutFacts.ts'
 import { ArrowLeftIcon, LockIcon, WhereChip } from './icons.tsx'
 import { InfoTip } from './InfoTip.tsx'
@@ -48,7 +49,50 @@ const STEPS: { name: string; text: string; detail?: string }[] = [
   },
 ]
 
+/**
+ * The journey's line fills in teal as the page scrolls, down to the point 60% of the way down the card, and each dot
+ * turns teal as the fill reaches it. With reduced motion it is simply full.
+ */
+function useJourneyFill() {
+  const list = useRef<HTMLOListElement>(null)
+  const [fill, setFill] = useState({ top: 14, height: 0, reached: 0 })
+  useEffect(() => {
+    const ol = list.current
+    if (!ol) return
+    const scroller = ol.closest<HTMLElement>('.card')
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const top = ol.getBoundingClientRect().top
+      // The middle of each dot (it sits 8px down its step and is 12px tall), from the top of the list.
+      const dots = [...ol.children].map((li) => li.getBoundingClientRect().top - top + 14)
+      const first = dots[0] ?? 14
+      const last = dots[dots.length - 1] ?? first
+      const view = scroller?.getBoundingClientRect() ?? { top: 0, height: innerHeight }
+      const mark = view.top + view.height * 0.6 - top
+      const height = reduce ? last - first : Math.min(Math.max(mark - first, 0), last - first)
+      const reached = reduce ? dots.length : dots.filter((dot) => dot <= first + height + 1).length
+      setFill((now) => (now.top === first && now.height === height && now.reached === reached ? now : { top: first, height, reached }))
+    }
+    const later = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    later()
+    const target: HTMLElement | Window = scroller ?? window
+    target.addEventListener('scroll', later, { passive: true })
+    window.addEventListener('resize', later)
+    return () => {
+      cancelAnimationFrame(frame)
+      target.removeEventListener('scroll', later)
+      window.removeEventListener('resize', later)
+    }
+  }, [])
+  return { list, fill }
+}
+
 export function AboutPage({ onBack }: AboutPageProps) {
+  const { list, fill } = useJourneyFill()
   return (
     <section className="card about" aria-labelledby="about-title">
       <h2 id="about-title">About Cloak</h2>
@@ -83,9 +127,13 @@ export function AboutPage({ onBack }: AboutPageProps) {
       </p>
 
       <h3>How your data is protected</h3>
-      <ol className="journey">
-        {JOURNEY.map((item) => (
-          <li key={item.title}>
+      <ol
+        className="journey"
+        ref={list}
+        style={{ '--fill-top': `${fill.top}px`, '--fill-height': `${fill.height}px` } as CSSProperties}
+      >
+        {JOURNEY.map((item, index) => (
+          <li key={item.title} className={index < fill.reached ? 'is-reached' : undefined}>
             <WhereChip where={item.where}>{item.where === 'cloud' ? 'Sent to the cloud' : 'Stays on this laptop'}</WhereChip>
             <div>
               <strong>{item.title}</strong>

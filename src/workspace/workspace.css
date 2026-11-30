@@ -4233,12 +4233,25 @@
 }
 
 .cloak-app .journey {
+  position: relative;
   display: grid;
   gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: journey;
+}
+
+/* The teal part of the line: it grows down the grey line as the page scrolls (AboutPage.tsx sets its size). */
+.cloak-app .journey::after {
+  content: '';
+  position: absolute;
+  top: var(--fill-top, 14px);
+  left: 0;
+  width: 2px;
+  height: var(--fill-height, 0px);
+  background: var(--teal);
+  transition: height 0.12s linear;
 }
 
 /* A line down the left joins the four steps, so the order reads as one trip out and back. */
@@ -4259,13 +4272,29 @@
 .cloak-app .journey li::before {
   content: '';
   position: absolute;
+  z-index: 1;
   top: 8px;
   left: -7px;
   width: 12px;
   height: 12px;
+  border: 2px solid var(--border);
   border-radius: 50%;
-  background: var(--teal);
+  background: var(--card);
   box-shadow: 0 0 0 3px var(--card);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* A step the teal line has reached. */
+.cloak-app .journey li.is-reached::before {
+  border-color: var(--teal);
+  background: var(--teal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloak-app .journey::after,
+  .cloak-app .journey li::before {
+    transition: none;
+  }
 }
 
 .cloak-app .journey .where {
