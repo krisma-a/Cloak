@@ -2,8 +2,11 @@
 
 Write HR case summaries and manager emails with AI, without names, health details or pay leaving your laptop.
 
-![Cloak screenshot](docs/screenshot.png)
-<!-- Screenshot placeholder: add docs/screenshot.png -->
+![Cloak's landing page: "Private notes in. Finished drafts out."](docs/screenshot.png)
+
+![The Check private details screen: a fictional case note with every name, health detail, ID and number replaced by a dark label](docs/screenshot-check.png)
+
+*Fictional data only. The second screenshot is the sample case after Cloak hid its private details on the laptop.*
 
 Live: [cloak.web.app](https://cloak.web.app) (overview) and the app at [cloak.web.app/app](https://cloak.web.app/app). Best in desktop Chrome. Built for the Firebase AI Logic #BuildHybridAI hackathon.
 
@@ -66,7 +69,7 @@ The cloud draft took 53 s on average (5 calls, free tier). The 99.0% is optimist
 - **Handwriting isn't supported.** Scanning reads printed text with Tesseract.js on the device. Handwritten notes need typing.
 - **The backup engine isn't Firebase.** Basic checks use a small name model that runs in the page (Transformers.js) plus rules.
 - **The free tier is slow and shared.** The cloud draft can take up to a minute, and a busy day can hit the quota (429).
-- **In the app, drafting and scanning are still demos** (`DEMO_MODE` in `src/workspace/ai.ts`, `SCAN_DEMO` in `src/workspace/scanAi.ts`). The real cloud draft runs on `/eval`.
+- **Drafting starts in Demo mode**, which writes a sample draft and sends nothing. Switch to Real AI with the switch on the "Write the draft" screen, or open `/app?ai=real`. Scanning photos and PDFs is real and runs on the device.
 
 ## Privacy
 
