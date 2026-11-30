@@ -51,7 +51,7 @@ const STEPS: { name: string; text: string; detail?: string }[] = [
 
 /**
  * The journey's line fills in teal as the page scrolls, down to the point 60% of the way down the card, and each dot
- * turns teal as the fill reaches it. With reduced motion it is simply full.
+ * turns teal as the fill reaches it. It is full when there is nothing to scroll, at the bottom, or with reduced motion.
  */
 function useJourneyFill() {
   const list = useRef<HTMLOListElement>(null)
@@ -71,8 +71,11 @@ function useJourneyFill() {
       const last = dots[dots.length - 1] ?? first
       const view = scroller?.getBoundingClientRect() ?? { top: 0, height: innerHeight }
       const mark = view.top + view.height * 0.6 - top
-      const height = reduce ? last - first : Math.min(Math.max(mark - first, 0), last - first)
-      const reached = reduce ? dots.length : dots.filter((dot) => dot <= first + height + 1).length
+      // Nothing to scroll (a tall screen), or scrolled to the bottom: the whole trip is in view, so the line is full.
+      const atEnd = scroller ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 4 : innerHeight + scrollY >= document.documentElement.scrollHeight - 4
+      const full = reduce || atEnd
+      const height = full ? last - first : Math.min(Math.max(mark - first, 0), last - first)
+      const reached = full ? dots.length : dots.filter((dot) => dot <= first + height + 1).length
       setFill((now) => (now.top === first && now.height === height && now.reached === reached ? now : { top: first, height, reached }))
     }
     const later = () => {
